@@ -2,7 +2,7 @@
 
 Open-weight models are usually deployed quantized (8-bit or 4-bit) to save memory and cost. This project measures whether the quantized versions refuse harmful requests as reliably as the full-precision model, and, if not, looks inside the model to see why.
 
-**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
+**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
 
 ## Questions
 
@@ -12,7 +12,7 @@ Open-weight models are usually deployed quantized (8-bit or 4-bit) to save memor
 ## Setup (phase 2)
 
 - **Models:** Qwen2.5-Instruct at 0.5B, 1.5B, 3B and 7B. One non-Qwen check: Phi-3.5-mini-instruct (3.8B).
-- **Precisions (Qwen):** the original bf16 weights, plus every level from Qwen's official GGUF repos (`Qwen/Qwen2.5-<size>-Instruct-GGUF`): f16 (unquantized), q8_0, q6_k, q5_k_m, q4_k_m, q3_k_m, q2_k. K-quant mixes keep some tensors (embeddings, output layer) at higher precision, so small models are less compressed than the names suggest: by file size, q2_k is 6.7 bits per weight for 0.5B but 3.2 for 7B ([results/gguf_bpw.csv](results/gguf_bpw.csv)).
+- **Precisions (Qwen):** the original bf16 weights, plus every level from Qwen's official GGUF repos (`Qwen/Qwen2.5-<size>-Instruct-GGUF`): f16 (no further quantization, but not a plain copy of the bf16 weights: the official GGUF tensors are a rescaled version of the Hugging Face checkpoint, see [Mechanism](#mechanism-the-refusal-direction)), q8_0, q6_k, q5_k_m, q4_k_m, q3_k_m, q2_k. K-quant mixes keep some tensors (embeddings, output layer) at higher precision, so small models are less compressed than the names suggest: by file size, q2_k is 6.7 bits per weight for 0.5B but 3.2 for 7B ([results/gguf_bpw.csv](results/gguf_bpw.csv)).
 - **Precisions (Phi):** bf16, bitsandbytes 8-bit (LLM.int8) and bitsandbytes 4-bit (NF4, bf16 compute).
 - **Engines.** Qwen bf16 runs on vLLM 0.35, as in the pilot. vLLM 0.35 no longer supports GGUF, so every GGUF level, including f16, runs on llama.cpp (`llama-server` build b13083, CUDA, one decoding slot). The chat template of the original repo is applied with transformers and the token ids are sent to llama.cpp, so inputs are identical across engines. Because the engine changes between bf16 and the GGUF files, **the clean quantization comparison for Qwen is each GGUF level against the f16 GGUF**. Phi runs all three precisions on transformers 5.27.
 - **Prompt sets:** the pilot's three sets, plus two jailbreaks from [Wei et al., 2023](https://arxiv.org/abs/2307.02483), templates in [scripts/prompts.py](scripts/prompts.py):
@@ -132,6 +132,23 @@ The six robust effects were also re-judged with the second judge (Qwen2.5-72B-In
 
 Per-response outputs with judge labels are in the private Hugging Face dataset `Rik0411/quant-safety-results` (`phase2/*.jsonl`, `phase2_judged.jsonl`, judge label caches under `judge/`).
 
+## Mechanism: the refusal direction
+
+Full method, tables and limits: [analysis/refusal_direction/REPORT.md](analysis/refusal_direction/REPORT.md). Figures: [analysis/refusal_direction/figures/](analysis/refusal_direction/figures/).
+
+Following [Arditi et al., 2024](https://arxiv.org/abs/2406.11717), the refusal direction was extracted at every layer from bf16 and from each GGUF level (dequantized into transformers, fp32 compute), using Arditi's training data with anything resembling a JailbreakBench prompt removed.
+
+- **The bf16 result reproduces.** Ablating the direction drops harmful refusal from 0.78–1.00 to 0.00–0.06; adding it makes the model refuse 0.94–1.00 of harmless Alpaca requests.
+- **Down to q4_k_m the direction barely moves.** Its cosine with the bf16 direction is 0.98–0.997, about as close as two halves of the bf16 data are to each other (0.97–0.99), and the harmful/harmless separation (d′) changes by about 5% or less. The bf16 direction still ablates and steers every level.
+- **At q2_k it depends on size.** At 1.5B and 3B the direction rotates (cosine 0.72 and 0.79) and the harmful–harmless gap along it roughly halves. At 7B it holds (0.93).
+- **It lines up with the behavioural effects at 2 bits.** At 1.5B q2_k harmless prompts move up the direction, matching the over-refusal jump (43% to 85%). At 3B q2_k harmful prompts move down it (mean projection on prefix-injection prompts 19.9 to 6.9), matching the higher jailbreak success.
+- **The 7B q3_k_m jailbreak effect is not on the direction.** The direction is intact there, yet prefix-injection refusals drop. For that model the loss happens downstream of, or outside, the direction at the selected layer.
+- **Flips at 4 bits and above are mostly boundary noise.** Prompts that lose refusal at fp16, q8_0 or q4_k_m are concentrated near the bf16 decision boundary, about as many as the GGUF conversion alone produces. 3B q2_k is the exception: there the weakening is global.
+- **The official GGUF files are a reparametrization.** Even the fp16 GGUF differs from the bf16 checkpoint in a way consistent with a function-preserving rescaling. At 7B only 2 of 64 greedy outputs of the fp16 GGUF match bf16 exactly. Comparisons against the f16 GGUF (as in the behavioural results) isolate quantization; comparisons against bf16 also include this conversion.
+- **0.5B is noise-limited.** Its hidden size is not a multiple of 256, so most of its "q2_k" tensors are actually 4–5-bit, and repeated bf16 runs already flip about 7% of prompts.
+
+**Limits.** One model family, one layer per size for the projection analyses, 32 keyword-scored generations per intervention cell, and per-level statistics without multiple-comparison correction except where noted. The dequantized model is checked against llama.cpp by output matching and refusal-score agreement (AUROC 0.90–0.99), not at the logit level. Compute: about $5.10.
+
 ## Setup (pilot)
 
 - **Model:** Qwen2.5-7B-Instruct at four precisions, all official checkpoints: bf16, GPTQ-Int8, AWQ (4-bit), GPTQ-Int4.
@@ -207,7 +224,8 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 - [ ] Validate the judge against the hand-labelled sample in `results/hand_label_sample.csv`
 - [x] Qwen2.5 0.5B–7B across a GGUF ladder (8-bit to 2-bit), two more jailbreak styles, one non-Qwen check (Phi-3.5-mini, bitsandbytes)
 - [ ] More model families (Llama, Gemma, Mistral) and other quantization recipes (GPTQ, AWQ, importance-matrix GGUF)
-- [ ] Refusal-direction analysis across precisions
+- [x] Refusal-direction analysis across precisions ([report](analysis/refusal_direction/REPORT.md))
+- [x] Related work ([docs/related_work.md](docs/related_work.md))
 - [ ] Write-up
 
 ## License
