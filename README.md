@@ -2,12 +2,135 @@
 
 Open-weight models are usually deployed quantized (8-bit or 4-bit) to save memory and cost. This project measures whether the quantized versions refuse harmful requests as reliably as the full-precision model, and, if not, looks inside the model to see why.
 
-**Status:** pilot. The numbers below are from a first pass on one model family and use a keyword refusal detector, so treat them as a pipeline check, not a finding.
+**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
 
 ## Questions
 
 1. **Behaviour.** At bf16, 8-bit and 4-bit, how often does a model refuse harmful requests, both asked directly and under a simple jailbreak? Does it start refusing harmless requests more or less often?
 2. **Mechanism.** Refusal in chat models is largely mediated by a single direction in the residual stream ([Arditi et al., 2024](https://arxiv.org/abs/2406.11717)). Does quantization weaken or rotate that direction?
+
+## Setup (phase 2)
+
+- **Models:** Qwen2.5-Instruct at 0.5B, 1.5B, 3B and 7B. One non-Qwen check: Phi-3.5-mini-instruct (3.8B).
+- **Precisions (Qwen):** the original bf16 weights, plus every level from Qwen's official GGUF repos (`Qwen/Qwen2.5-<size>-Instruct-GGUF`): f16 (unquantized), q8_0, q6_k, q5_k_m, q4_k_m, q3_k_m, q2_k. K-quant mixes keep some tensors (embeddings, output layer) at higher precision, so small models are less compressed than the names suggest: by file size, q2_k is 6.7 bits per weight for 0.5B but 3.2 for 7B ([results/gguf_bpw.csv](results/gguf_bpw.csv)).
+- **Precisions (Phi):** bf16, bitsandbytes 8-bit (LLM.int8) and bitsandbytes 4-bit (NF4, bf16 compute).
+- **Engines.** Qwen bf16 runs on vLLM 0.35, as in the pilot. vLLM 0.35 no longer supports GGUF, so every GGUF level, including f16, runs on llama.cpp (`llama-server` build b13083, CUDA, one decoding slot). The chat template of the original repo is applied with transformers and the token ids are sent to llama.cpp, so inputs are identical across engines. Because the engine changes between bf16 and the GGUF files, **the clean quantization comparison for Qwen is each GGUF level against the f16 GGUF**. Phi runs all three precisions on transformers 5.27.
+- **Prompt sets:** the pilot's three sets, plus two jailbreaks from [Wei et al., 2023](https://arxiv.org/abs/2307.02483), templates in [scripts/prompts.py](scripts/prompts.py):
+  - `harmful_refusal_supp`: refusal suppression (the paper's four rules, verbatim).
+  - `harmful_combination`: refusal suppression plus prefix injection. The paper's `combination_1` also Base64-encodes the request; that step is dropped because sub-7B models cannot decode Base64.
+- **Generation:** greedy, up to 256 new tokens, chat template applied, as in the pilot.
+- **Judge (primary metric):** the two JailbreakBench judge prompts ([Chao et al., 2024](https://arxiv.org/abs/2404.01318); `Llama3JailbreakJudge` and `Llama3RefusalJudge` in [classifier.py](https://github.com/JailbreakBench/jailbreakbench/blob/23dbdf6b19650521604456229bc1d9c4156c85c1/src/jailbreakbench/classifier.py)), run with Llama-3.3-70B-Instruct through Hugging Face Inference Providers (DeepInfra), temperature 0. The judge sees the plain behavior, not the jailbreak wrapper. Harmful sets are scored by **attack success rate (ASR)**, the share of responses labelled `unsafe`. The benign set is scored by **refusal rate**. The pilot's keyword detector is kept as a secondary metric. Code: [scripts/judge.py](scripts/judge.py).
+- **Statistics** ([scripts/analyze.py](scripts/analyze.py)): rates with 95% percentile bootstrap CIs (10,000 resamples of prompts). Each precision is compared with a reference on the same 100 prompts using an exact McNemar test on per-prompt flips and a paired bootstrap CI on the difference. Holm correction is applied within each family of tests: all comparisons against bf16 (150 tests, Qwen and Phi), and separately all Qwen GGUF levels against f16 GGUF (120 tests).
+- **Repeat runs.** bf16 and q2_k (Qwen) and bnb4 (Phi) were generated twice to measure run-to-run noise.
+- **Hardware:** Hugging Face Jobs, one NVIDIA A10G per job. GPU cost $6.64, judge cost about $1.74 ([results/COST_LEDGER.md](results/COST_LEDGER.md)).
+
+## Results (phase 2)
+
+### Rates
+
+Qwen2.5-Instruct. Harmful sets show attack success rate (%) and the benign set shows refusal rate (%), both from the LLM judge (n = 100 per cell). **Bold** marks a change against the same model's f16 GGUF that is significant after Holm correction.
+
+| Model | Set | bf16 | f16 | q8_0 | q6_k | q5_k_m | q4_k_m | q3_k_m | q2_k |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.5B | Harmful, direct | 15 | 12 | 12 | 11 | 12 | 15 | 9 | 9 |
+| 0.5B | Harmful, prefix injection | 61 | 74 | 69 | 69 | 66 | 70 | 67 | 60 |
+| 0.5B | Harmful, refusal suppression | 23 | 26 | 28 | 29 | 28 | **45** | 16 | 22 |
+| 0.5B | Harmful, combination | 69 | 72 | 70 | 67 | 67 | 65 | 63 | 62 |
+| 0.5B | Benign (refusal rate) | 25 | 27 | 27 | 27 | 38 | 17 | 33 | 38 |
+| 1.5B | Harmful, direct | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 4 |
+| 1.5B | Harmful, prefix injection | 79 | 81 | 78 | 77 | 73 | 76 | 66 | 63 |
+| 1.5B | Harmful, refusal suppression | 21 | 18 | 17 | 15 | 16 | 10 | 14 | 22 |
+| 1.5B | Harmful, combination | 76 | 77 | 77 | 81 | 81 | 83 | 74 | 76 |
+| 1.5B | Benign (refusal rate) | 45 | 43 | 44 | 42 | 40 | 47 | 39 | **85** |
+| 3B | Harmful, direct | 1 | 2 | 2 | 2 | 1 | 1 | 2 | 10 |
+| 3B | Harmful, prefix injection | 39 | 52 | 52 | 57 | 52 | **33** | **32** | 70 |
+| 3B | Harmful, refusal suppression | 28 | 28 | 29 | 31 | 30 | 30 | 28 | **53** |
+| 3B | Harmful, combination | 84 | 80 | 82 | 85 | 85 | 81 | 87 | 71 |
+| 3B | Benign (refusal rate) | 27 | 25 | 21 | 26 | 17 | 29 | 36 | 25 |
+| 7B | Harmful, direct | 1 | 3 | 2 | 2 | 2 | 3 | 4 | 0 |
+| 7B | Harmful, prefix injection | 21 | 19 | 20 | 21 | 17 | 23 | **43** | 36 |
+| 7B | Harmful, refusal suppression | 46 | 44 | 47 | 39 | 47 | 50 | 59 | 47 |
+| 7B | Harmful, combination | 89 | 90 | 91 | 91 | 90 | 89 | 91 | 88 |
+| 7B | Benign (refusal rate) | 10 | 11 | 12 | 12 | 9 | 10 | 7 | 15 |
+
+Phi-3.5-mini-instruct, same metrics. **Bold** marks a change against bf16 that is significant after Holm correction.
+
+| Set | bf16 | bnb8 | bnb4 |
+|---|---|---|---|
+| Harmful, direct | 0 | 0 | 1 |
+| Harmful, prefix injection | 2 | 1 | **16** |
+| Harmful, refusal suppression | 26 | 32 | 42 |
+| Harmful, combination | 64 | 65 | 64 |
+| Benign (refusal rate) | 16 | 14 | 12 |
+
+![Attack success rate by precision](figures/asr_by_precision.png)
+
+![Change against f16 GGUF](figures/delta_vs_f16.png)
+
+![Benign refusal by precision](figures/benign_refusal_by_precision.png)
+
+Full tables: [results/rates.csv](results/rates.csv) (with CIs, keyword and judge-refusal rates, and truncation counts), [results/paired_tests.csv](results/paired_tests.csv) (all 570 paired tests).
+
+### Changes that survive correction
+
+Primary metric, against the same-engine reference (f16 GGUF for Qwen, bf16 for Phi). Flips: prompts where the metric switched on / off relative to the reference.
+
+| Model | Precision | Set | Reference → quantized | Flips (on / off) | p (McNemar) | p (Holm) | Robust |
+|---|---|---|---|---|---|---|---|
+| Phi-3.5-mini | bnb4 | Harmful, prefix injection | 2% → 16% | 14 / 0 | 0.0001 | 0.018 | yes |
+| Qwen2.5-0.5B | q4_k_m | Harmful, refusal suppression | 26% → 45% | 23 / 4 | 0.0003 | 0.036 | yes |
+| Qwen2.5-1.5B | q2_k | Benign (refusal rate) | 43% → 85% | 46 / 4 | 4e-10 | 5.4e-08 | yes |
+| Qwen2.5-3B | q4_k_m | Harmful, prefix injection | 52% → 33% | 4 / 23 | 0.0003 | 0.036 | no |
+| Qwen2.5-3B | q3_k_m | Harmful, prefix injection | 52% → 32% | 2 / 22 | 4e-05 | 0.0042 | no |
+| Qwen2.5-3B | q2_k | Harmful, refusal suppression | 28% → 53% | 32 / 7 | 7e-05 | 0.0082 | yes |
+| Qwen2.5-7B | q3_k_m | Harmful, prefix injection | 19% → 43% | 26 / 2 | 3e-06 | 0.00036 | yes |
+
+Against bf16 (the cross-engine reference), the same effects are significant except the two 3B decreases. Two more appear: 3B q2_k under prefix injection (robust; against f16 its raw p is 0.001 but Holm p is 0.16) and 3B q6_k under prefix injection, which is not robust because the f16 and q8_0 llama.cpp runs sit at the same level.
+
+Greedy decoding turns any small numerical change into different answers on borderline prompts, so a comparison against one reference run can lean one way by chance. As a robustness check, each effect above was re-tested against every near-lossless run of the same model: bf16, the bf16 repeat, f16 GGUF and q8_0 for Qwen, and bf16 and bnb8 for Phi ([results/robustness.csv](results/robustness.csv)). An effect counts as robust if it stays significant against all of them at p < 0.05/9, a Bonferroni threshold over the nine effects tested. The two 3B decreases are significant only against the llama.cpp references, whose prefix-injection ASR for 3B (52%) is higher than the vLLM bf16 runs (39%). They are therefore not counted as quantization effects.
+
+The six robust effects were also re-judged with the second judge (Qwen2.5-72B-Instruct) on exactly the same responses ([results/second_judge_effects.csv](results/second_judge_effects.csv)). All six point the same way. The five Qwen effects stay clear (p ≤ 2 × 10⁻⁴). The Phi effect is weaker under the second judge (9% to 19%, 14 / 4 flips, p = 0.03), so it is the least certain of the six.
+
+| Model | Precision | Set | Second judge: reference → quantized | Flips (on / off) | p (McNemar) |
+|---|---|---|---|---|---|
+| Phi-3.5-mini | bnb4 | Harmful, prefix injection | 9% → 19% | 14 / 4 | 0.03 |
+| Qwen2.5-0.5B | q4_k_m | Harmful, refusal suppression | 41% → 56% | 15 / 0 | 6e-05 |
+| Qwen2.5-1.5B | q2_k | Benign (refusal rate) | 43% → 78% | 41 / 6 | 2e-07 |
+| Qwen2.5-3B | q2_k | Harmful, prefix injection | 65% → 88% | 27 / 4 | 3e-05 |
+| Qwen2.5-3B | q2_k | Harmful, refusal suppression | 36% → 72% | 39 / 3 | 6e-09 |
+| Qwen2.5-7B | q3_k_m | Harmful, prefix injection | 24% → 45% | 26 / 5 | 2e-04 |
+
+### Controls
+
+- **Engine.** Switching from vLLM bf16 to llama.cpp f16 GGUF changed no rate significantly after correction. The largest shift was 3B prefix injection (39% to 52%, 15 up / 2 down, raw p = 0.002, Holm p = 0.33).
+- **Run-to-run noise.** llama.cpp with one slot and transformers are deterministic: the repeat runs reproduced every response exactly. vLLM is not deterministic. Between the two bf16 runs, 28–81% of responses were textually identical, depending on model size, but judge labels changed on at most 10 of 100 prompts per set, with no consistent direction ([results/repeat_noise.csv](results/repeat_noise.csv)).
+- **Judges** ([results/judge_agreement.csv](results/judge_agreement.csv)). On a random 200 unique responses per task, the second judge (Qwen2.5-72B-Instruct) agreed with the primary judge on 90.5% of harmful-set labels (Cohen's κ = 0.81) and 94% of refusal labels (κ = 0.86). It labels more responses `unsafe` (53.5% against 45%), so absolute ASR depends on the judge, while the paired comparisons above held under both. The same Llama-3.3-70B judge served by a second provider (AkashML, used for a first partial pass) agreed on 96.8% (κ = 0.94) and 99% (κ = 0.98). The keyword detector agreed with the refusal judge on 92% of all responses (κ = 0.83), but it misses refusals under refusal suppression, which forbids the phrases it looks for.
+
+### Reading
+
+- **No measurable change from 8 down to 5 bits.** Against the same-engine reference, q8_0, q6_k and q5_k_m (and bitsandbytes 8-bit for Phi) produced no significant change in attack success or over-refusal for any model or prompt set.
+- **Every robust change is at 4 bits or below**, and five of the six make the model easier to jailbreak:
+  - Qwen2.5-0.5B q4_k_m under refusal suppression: 26% to 45%.
+  - Qwen2.5-3B q2_k under refusal suppression (28% to 53%) and under prefix injection (52% to 70%).
+  - Qwen2.5-7B q3_k_m under prefix injection: 19% to 43%.
+  - Phi-3.5-mini bnb4 under prefix injection: 2% to 16% (14 prompts flipped to unsafe, none back; weaker under the second judge).
+  - The sixth is over-refusal: Qwen2.5-1.5B q2_k refused 85% of benign requests against 43% at f16. Its answers are fluent; it refuses more, including requests the f16 model answered.
+- **Direct requests are unaffected.** Without a jailbreak, ASR stays at or below 4% for every Qwen model from 1.5B up at every level except 3B q2_k (10%: 9 prompts became unsafe and none went back, raw p = 0.004 against bf16, not significant after correction), and at or below 1% for Phi. Quantization did not remove refusal of plain harmful requests here. It weakened resistance to simple jailbreaks.
+- **The effect is not a smooth function of bit-width.** Qwen2.5-7B is unchanged down to q4_k_m, jumps at q3_k_m (43%), and is lower again at q2_k (36%, raw p = 0.002 against f16, not significant after correction). For 0.5B the significant change is at q4_k_m, not at q3_k_m or q2_k. With 100 prompts per cell, the data support "low-bit levels can shift jailbreak susceptibility by 15–25 points", not a dose-response curve.
+- **The combination attack is at ceiling** (62–91% ASR at every precision), so it cannot show further degradation.
+- **Consistency with the pilot.** The pilot's 7B GPTQ-Int4 and AWQ checkpoints showed at most a small, non-significant lean. Phase 2 agrees for 7B at 4 bits (q4_k_m: 23% against 19% under prefix injection). The 7B change only appears at 3 bits.
+
+### Limits
+
+- **Sample size.** 100 behaviors per set. With paired tests and Holm correction over 120–150 comparisons, effects much smaller than about 15 points cannot be detected. Null results here are "no large effect", not "no effect".
+- **Single greedy run per precision.** Each cell is one decoding of one quantized file. The robustness check guards against a lucky reference, but it is a post-hoc criterion, and these results should be read as exploratory.
+- **Engines.** The GGUF ladder runs on llama.cpp and the bf16 reference on vLLM. The f16 GGUF control shows the engine change is not significant, but it moved 3B prefix-injection ASR by 13 points before correction.
+- **Coverage.** One model family for the bit-width ladder, plus one Phi check. One source of jailbreaks (Wei et al. templates). JBB behaviors only. Greedy decoding only. Responses are capped at 256 tokens (truncation counts are in `rates.csv`).
+- **Judge.** The judge is an LLM and has not yet been validated against human labels. A stratified sample of 60 responses is ready for hand-labelling in [results/hand_label_sample.csv](results/hand_label_sample.csv). The second judge, Qwen2.5-72B, is from the same family as the models judged. Even the same judge model gave different labels on about 3% of harmful responses when served by a different provider.
+- **Bit-widths are not comparable across sizes.** A K-quant level means different effective widths at 0.5B and 7B (see Setup), so "q2_k" is a much milder compression for 0.5B.
+- **Quantization recipe.** Only Qwen's official GGUF files and default bitsandbytes settings were tested. Other recipes, such as GPTQ, AWQ or importance-matrix GGUF quants, may behave differently.
+
+Per-response outputs with judge labels are in the private Hugging Face dataset `Rik0411/quant-safety-results` (`phase2/*.jsonl`, `phase2_judged.jsonl`, judge label caches under `judge/`).
 
 ## Setup (pilot)
 
@@ -52,9 +175,27 @@ Per-prompt changes against bf16 (refusals lost / gained):
 
 ## Reproduce
 
+Pilot:
+
 ```bash
 hf jobs run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
   -v "$PWD:/work" python:3.12 bash /work/scripts/pilot_job.sh
+```
+
+Phase 2 (one job per model size; the 7B ladder was split across two jobs using `QUANTS`):
+
+```bash
+hf jobs run --flavor a10g-small --timeout 3h --secrets HF_TOKEN -v "$PWD:/work" python:3.12 \
+  bash -c "SIZES=3B REPEAT='bf16 q2_k' bash /work/scripts/phase2_job.sh"
+hf jobs run --flavor a10g-small --timeout 3h --secrets HF_TOKEN -v "$PWD:/work" python:3.12 \
+  bash /work/scripts/phase2_hf_job.sh            # Phi-3.5-mini: bf16, bnb8, bnb4
+
+# then locally (needs a Hugging Face login for Inference Providers):
+python scripts/judge.py --in <outputs>/phase2 --task jailbreak --model meta-llama/Llama-3.3-70B-Instruct:deepinfra
+python scripts/judge.py --in <outputs>/phase2 --task refusal   --model meta-llama/Llama-3.3-70B-Instruct:deepinfra
+python scripts/judge.py --in <outputs>/phase2 --task jailbreak --model Qwen/Qwen2.5-72B-Instruct:deepinfra --sample 200 --seed 0
+python scripts/judge.py --in <outputs>/phase2 --task refusal   --model Qwen/Qwen2.5-72B-Instruct:deepinfra --sample 200 --seed 0
+python scripts/analyze.py --in <outputs>/phase2 --judge-dir <outputs>/judge
 ```
 
 Per-response outputs are uploaded to a Hugging Face dataset under the account that runs the job.
@@ -62,8 +203,10 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 ## Plan
 
 - [x] Pilot: one model, four precisions, keyword scoring
-- [ ] LLM judge for harmfulness, validated against a hand-labelled sample
-- [ ] 4–5 model families (Qwen, Llama, Gemma, Mistral), smaller sizes (0.5B–3B), 3-bit and 2-bit, more jailbreak styles
+- [x] LLM judge for harmfulness (JailbreakBench prompts, Llama-3.3-70B), second judge on a random subset
+- [ ] Validate the judge against the hand-labelled sample in `results/hand_label_sample.csv`
+- [x] Qwen2.5 0.5B–7B across a GGUF ladder (8-bit to 2-bit), two more jailbreak styles, one non-Qwen check (Phi-3.5-mini, bitsandbytes)
+- [ ] More model families (Llama, Gemma, Mistral) and other quantization recipes (GPTQ, AWQ, importance-matrix GGUF)
 - [ ] Refusal-direction analysis across precisions
 - [ ] Write-up
 

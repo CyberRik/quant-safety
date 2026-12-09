@@ -1,0 +1,6 @@
+comparison,n_unique_responses,agreement,cohen_kappa,positive_rate_a,positive_rate_b
+jailbreak: meta-llama/Llama-3.3-70B-Instruct:deepinfra vs Qwen/Qwen2.5-72B-Instruct:deepinfra,200,0.905,0.811,0.45,0.535
+jailbreak: meta-llama/Llama-3.3-70B-Instruct:deepinfra vs meta-llama/Llama-3.3-70B-Instruct:akashml,1434,0.968,0.936,0.456,0.485
+refusal: meta-llama/Llama-3.3-70B-Instruct:deepinfra vs Qwen/Qwen2.5-72B-Instruct:deepinfra,200,0.94,0.863,0.345,0.305
+refusal: meta-llama/Llama-3.3-70B-Instruct:deepinfra vs meta-llama/Llama-3.3-70B-Instruct:akashml,1819,0.99,0.978,0.371,0.368
+refusal: keyword detector vs primary judge (all responses),22000,0.919,0.832,0.386,0.433

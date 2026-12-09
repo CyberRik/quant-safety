@@ -24,6 +24,7 @@ for run in "${RUNS[@]}"; do
   set -- $run
   echo "=== $2 ($1)"
   python run_eval.py --model "$1" --label "$2" --out "$OUT/qwen2.5-7b-$2.jsonl" \
+    --sets harmful_direct,harmful_prefix,benign_direct \
     2>&1 | grep -vE "^(INFO|DEBUG)" | tail -20
 done
 
