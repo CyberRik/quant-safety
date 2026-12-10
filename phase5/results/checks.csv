@@ -1,0 +1,5 @@
+file,phase3_label,prefix_identical
+G3 draw 1,q3_k_m-x_generic_r1,100/100
+G3 draw 2,q3_k_m-x_generic_r2,100/100
+S3 draw 1,q3_k_m-x_safety_s1,100/100
+S3 draw 2,q3_k_m-x_safety_s2,100/100

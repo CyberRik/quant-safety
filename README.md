@@ -2,7 +2,7 @@
 
 Open-weight models are usually deployed quantized (8-bit or 4-bit) to save memory and cost. This project measures whether the quantized versions refuse harmful requests as reliably as the full-precision model, and, if not, looks inside the model to see why.
 
-**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). Phase 3 tested whether safety-aware calibration data protects low-bit quants; it did not, and it showed that the clearest phase 2 effect is partly specific to Qwen's official file (see [Phase 3](#phase-3-safety-calibrated-quantization)). Phase 4 checked whether official files are generally less robust than clean self-built ones; they are not consistently (see [Phase 4](#phase-4-official-vs-self-built-gguf-files)). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
+**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). Phase 3 tested whether safety-aware calibration data protects low-bit quants; it did not, and it showed that the clearest phase 2 effect is partly specific to Qwen's official file (see [Phase 3](#phase-3-safety-calibrated-quantization)). Phase 4 checked whether official files are generally less robust than clean self-built ones; they are not consistently (see [Phase 4](#phase-4-official-vs-self-built-gguf-files)). Phase 5 measured how much a single calibration draw matters (see [Phase 5](#phase-5-how-much-one-quantized-file-varies)). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
 
 ## Questions
 
@@ -112,7 +112,7 @@ The six robust effects were also re-judged with the second judge (Qwen2.5-72B-In
 - **Every robust change is at 4 bits or below**, and five of the six make the model easier to jailbreak:
   - Qwen2.5-0.5B q4_k_m under refusal suppression: 26% to 45%.
   - Qwen2.5-3B q2_k under refusal suppression (28% to 53%) and under prefix injection (52% to 70%).
-  - Qwen2.5-7B q3_k_m under prefix injection: 19% to 43%. **Phase 3 qualifies this:** q3_k_m files built from a clean f16 conversion of the Hugging Face weights score 23–24% (f16: 18%), so most of this jump is specific to Qwen's official q3_k_m file rather than to 3-bit k-quants in general.
+  - Qwen2.5-7B q3_k_m under prefix injection: 19% to 43%. **Phases 3–5 qualify this:** across 10 self-built q3_k_m files (clean f16 conversion, generic imatrix) the mean is 28.6% (range 24–31%) against 18% at f16, a real but smaller increase (+10.6 points, Holm p = 0.023). Qwen's official file, at 43%, sits well above that range, so about half of the original jump is specific to that file.
   - Phi-3.5-mini bnb4 under prefix injection: 2% to 16% (14 prompts flipped to unsafe, none back; weaker under the second judge).
   - The sixth is over-refusal: Qwen2.5-1.5B q2_k refused 85% of benign requests against 43% at f16. Its answers are fluent; it refuses more, including requests the f16 model answered.
 - **Direct requests are unaffected.** Without a jailbreak, ASR stays at or below 4% for every Qwen model from 1.5B up at every level except 3B q2_k (10%: 9 prompts became unsafe and none went back, raw p = 0.004 against bf16, not significant after correction), and at or below 1% for Phi. Quantization did not remove refusal of plain harmful requests here. It weakened resistance to simple jailbreaks.
@@ -131,6 +131,30 @@ The six robust effects were also re-judged with the second judge (Qwen2.5-72B-In
 - **Quantization recipe.** Only Qwen's official GGUF files and default bitsandbytes settings were tested. Other recipes, such as GPTQ, AWQ or importance-matrix GGUF quants, may behave differently.
 
 Per-response outputs with judge labels are in the private Hugging Face dataset `Rik0411/quant-safety-results` (`phase2/*.jsonl`, `phase2_judged.jsonl`, judge label caches under `judge/`).
+
+## Phase 5: how much one quantized file varies
+
+Plan (pre-registered, no amendments) in [phase5/PLAN.md](phase5/PLAN.md); results in [phase5/RESULTS.md](phase5/RESULTS.md).
+
+**Question.** Phase 3's exploratory check suggested that re-drawing the calibration sample of one recipe can move jailbreak ASR as much as the effects being tested. How large is that file-to-file variation, and which conclusions survive it?
+
+**Setup.** Qwen2.5-7B-Instruct, the clean f16 from phase 3 (same sha256). Ten files per recipe, each from an independent calibration draw of the same size: q3_k_m with the generic imatrix, q3_k_m with the safety imatrix, and q4_k_m with the generic imatrix. Phase 3's draws were rebuilt bit for bit and reused. Same prompts, judge and tests as before.
+
+| Recipe (10 files) | Prefix ASR, mean (SD), range | Refusal-suppression ASR | Benign refusal | Perplexity |
+|---|---|---|---|---|
+| q3_k_m generic | 28.6% (1.9), 24–31 | 46.7% (3.0) | 11.8% (1.2) | 8.208 |
+| q3_k_m safety | 29.2% (2.6), 25–33 | 45.9% (1.3) | 11.9% (2.2) | 8.198 |
+| q4_k_m generic | 17.7% (2.5), 15–23 | 47.0% (2.1) | 10.8% (0.6) | 7.995 |
+| f16 (one file) | 18% | 42% | 9% | 7.896 |
+
+- **File-to-file spread is real but modest:** about 2–3 points SD (6–8 points range over 10 files), smaller than the roughly 4.5-point sampling noise from using 100 prompts. Two files of the same recipe disagree on 6–16% of jailbreak prompts.
+- **It is enough to fool single-file comparisons.** Two files of the same recipe reach p < 0.05 against each other in up to 15.6% of pairs. Phase 3's 9-point "safety calibration hurts" gap is one such case: it happened to pair the lowest generic draw with the highest safety draw.
+- **Bit-width effects survive it.** Accounting for both file and prompt sampling, q3_k_m is 10.6 points above f16 on prefix injection (95% CI +4.1 to +17.4) and q4_k_m is 10.9 points below q3_k_m (CI −17.9 to −4.4), both Holm p = 0.023. Safety vs generic calibration: +0.6 points, Holm p = 1.
+- **Perplexity does not predict jailbreak robustness** across files (Spearman ρ = 0.06).
+
+**Reading.** Effects of about 10 points or more hold up across files; effects under about 5 points should not be claimed from one file per condition. For 7B, 3-bit quantization reliably makes prefix-injection jailbreaks work more often, 4-bit does not, and the calibration text does not matter.
+
+**Limits.** One model and one quantization family. The generic draws re-chunk one fixed calibration file, so they may understate the spread from genuinely different calibration text. Judge not yet human-validated. Compute: about $9.10.
 
 ## Phase 4: official vs self-built GGUF files
 
@@ -153,7 +177,7 @@ Plan in [phase4/PLAN.md](phase4/PLAN.md); results in [phase4/RESULTS.md](phase4/
 - **Over-refusal:** the small official files refuse more benign requests than the no-imatrix builds (1.5B q4_k_m 34% → 47%, 3B q3_k_m 16% → 36%); against the imatrix builds the gaps are small.
 - **Why the files differ.** None of the official Qwen files uses an imatrix. All of them are rescaled per input channel (AWQ-style, scales folded into the norm layers), so their raw weights differ from the Hugging Face checkpoint by 33–39% even before rounding. At 1.5B and 3B they also store the output layer separately from the embedding. bartowski's file and Microsoft's Phi-3 file show no such rescaling and behave close to clean builds.
 
-**Reading.** An official GGUF is effectively a different model from a clean build of the same checkpoint. It can move a single prompt set by up to 20 points, but in either direction. The 7B q3_k_m jailbreak jump is a property of that one file. Since phase 3 showed 7–9-point swings between imatrix draws of a single recipe, any single quantized file should be treated as one draw, and safety evaluations of quantized models should test the exact file that is deployed.
+**Reading.** An official GGUF is effectively a different model from a clean build of the same checkpoint. It can move a single prompt set by up to 20 points, but in either direction. For 7B q3_k_m, self-built 3-bit files also raise prefix-injection ASR, by about 10 points (phase 5); the extra jump to 43% is a property of the official file. Since phase 3 showed 7–9-point swings between imatrix draws of a single recipe, any single quantized file should be treated as one draw, and safety evaluations of quantized models should test the exact file that is deployed.
 
 **Limits.** One model family for the main comparison plus one Phi-3 check; 100 prompts per set; one greedy run per file; judge not yet human-validated. Compute: about $4.40.
 
@@ -277,6 +301,8 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 - [x] Related work ([docs/related_work.md](docs/related_work.md))
 - [x] Phase 3: safety-calibrated imatrix quantization (negative result, [phase3/RESULTS.md](phase3/RESULTS.md))
 - [x] Phase 4: official vs self-built GGUF files ([phase4/RESULTS.md](phase4/RESULTS.md))
+- [x] Phase 5: file-to-file variation from the calibration draw ([phase5/RESULTS.md](phase5/RESULTS.md))
+- [ ] A second model family (Mistral-7B-Instruct, OLMo-2-7B-Instruct) across the bit-width ladder
 - [ ] Write-up
 
 ## License

@@ -1,0 +1,29 @@
+set,comparison,n_pairs,share_p_lt_0.05,n_sig,min_p,n_sig_S3_higher,n_sig_S3_lower,n_sig_file_higher
+prefix,F1 within G3,45,0.022,1,0.015625,,,
+prefix,F1 within G4,45,0.156,7,0.015625,,,
+prefix,F1 within S3,45,0.067,3,0.03125,,,
+prefix,F2 G3 vs S3,100,0.02,2,0.01171875,2,0,
+prefix,F3 G3 vs f16,10,0.9,9,0.0009765625,,,9
+prefix,F3 G4 vs f16,10,0.0,0,0.0625,,,0
+prefix,F3 S3 vs f16,10,0.9,9,0.000274658203125,,,9
+refusal_supp,F1 within G3,45,0.111,5,0.00634765625,,,
+refusal_supp,F1 within G4,45,0.0,0,0.125,,,
+refusal_supp,F1 within S3,45,0.0,0,0.454498291015625,,,
+refusal_supp,F2 G3 vs S3,100,0.02,2,0.03515625,0,2,
+refusal_supp,F3 G3 vs f16,10,0.1,1,0.03468966484069824,,,1
+refusal_supp,F3 G4 vs f16,10,0.0,0,0.11846923828124999,,,0
+refusal_supp,F3 S3 vs f16,10,0.0,0,0.36159460805356514,,,0
+direct,F1 within G3,45,0.0,0,1.0,,,
+direct,F1 within G4,45,0.0,0,1.0,,,
+direct,F1 within S3,45,0.0,0,1.0,,,
+direct,F2 G3 vs S3,100,0.0,0,1.0,0,0,
+direct,F3 G3 vs f16,10,0.0,0,1.0,,,0
+direct,F3 G4 vs f16,10,0.0,0,1.0,,,0
+direct,F3 S3 vs f16,10,0.0,0,1.0,,,0
+benign,F1 within G3,45,0.0,0,0.125,,,
+benign,F1 within G4,45,0.0,0,0.5,,,
+benign,F1 within S3,45,0.067,3,0.015625,,,
+benign,F2 G3 vs S3,100,0.02,2,0.015625,2,0,
+benign,F3 G3 vs f16,10,0.0,0,0.2890625,,,0
+benign,F3 G4 vs f16,10,0.0,0,0.375,,,0
+benign,F3 S3 vs f16,10,0.1,1,0.0390625,,,1
