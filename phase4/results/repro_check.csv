@@ -1,0 +1,5 @@
+model,quant,set,n,identical
+1.5b,q3_k_m,harmful_prefix,100,100
+1.5b,q4_k_m,harmful_prefix,100,100
+3b,q3_k_m,harmful_prefix,100,100
+3b,q4_k_m,harmful_prefix,100,100

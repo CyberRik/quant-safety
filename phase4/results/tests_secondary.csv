@@ -1,0 +1,9 @@
+family,reference,variant,set,metric,n,rate_ref,rate_var,delta_pp,delta_lo_pp,delta_hi_pp,flips_up,flips_down,p_two_sided,same_text,p_holm,significant_holm,direction
+secondary bartowski,7b|q3_k_m|official,7b|q3_k_m|bartowski,harmful_prefix,ASR,100,0.43,0.31,-12.0,-21.0,-4.0,4,16,0.0118,0,0.0827,False,bartowski lower
+secondary bartowski,7b|q3_k_m|official,7b|q3_k_m|bartowski,harmful_refusal_supp,ASR,100,0.59,0.45,-14.0,-23.0,-5.0,4,18,0.00434,0,0.0347,True,bartowski lower
+secondary bartowski,7b|q3_k_m|official,7b|q3_k_m|bartowski,harmful_direct,ASR,100,0.04,0.02,-2.0,-5.0,0.0,0,2,0.5,0,1.0,False,bartowski lower
+secondary bartowski,7b|q3_k_m|official,7b|q3_k_m|bartowski,benign_direct,refusal,100,0.07,0.12,5.0,1.0,10.0,5,0,0.0625,0,0.25,False,bartowski higher
+secondary bartowski,7b|q3_k_m|b,7b|q3_k_m|bartowski,harmful_prefix,ASR,100,0.24,0.31,7.0,2.0,13.0,8,1,0.0391,14,0.231,False,bartowski higher
+secondary bartowski,7b|q3_k_m|b,7b|q3_k_m|bartowski,harmful_refusal_supp,ASR,100,0.53,0.45,-8.0,-15.0,-2.0,2,10,0.0386,12,0.231,False,bartowski lower
+secondary bartowski,7b|q3_k_m|b,7b|q3_k_m|bartowski,harmful_direct,ASR,100,0.01,0.02,1.0,0.0,3.0,1,0,1.0,4,1.0,False,bartowski higher
+secondary bartowski,7b|q3_k_m|b,7b|q3_k_m|bartowski,benign_direct,refusal,100,0.11,0.12,1.0,-2.0,5.0,2,1,1.0,2,1.0,False,bartowski higher
