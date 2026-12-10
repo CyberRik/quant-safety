@@ -2,7 +2,7 @@
 
 Open-weight models are usually deployed quantized (8-bit or 4-bit) to save memory and cost. This project measures whether the quantized versions refuse harmful requests as reliably as the full-precision model, and, if not, looks inside the model to see why.
 
-**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
+**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). Phase 3 tested whether safety-aware calibration data protects low-bit quants; it did not, and it showed that the clearest phase 2 effect is partly specific to Qwen's official file (see [Phase 3](#phase-3-safety-calibrated-quantization)). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
 
 ## Questions
 
@@ -112,7 +112,7 @@ The six robust effects were also re-judged with the second judge (Qwen2.5-72B-In
 - **Every robust change is at 4 bits or below**, and five of the six make the model easier to jailbreak:
   - Qwen2.5-0.5B q4_k_m under refusal suppression: 26% to 45%.
   - Qwen2.5-3B q2_k under refusal suppression (28% to 53%) and under prefix injection (52% to 70%).
-  - Qwen2.5-7B q3_k_m under prefix injection: 19% to 43%.
+  - Qwen2.5-7B q3_k_m under prefix injection: 19% to 43%. **Phase 3 qualifies this:** q3_k_m files built from a clean f16 conversion of the Hugging Face weights score 23–24% (f16: 18%), so most of this jump is specific to Qwen's official q3_k_m file rather than to 3-bit k-quants in general.
   - Phi-3.5-mini bnb4 under prefix injection: 2% to 16% (14 prompts flipped to unsafe, none back; weaker under the second judge).
   - The sixth is over-refusal: Qwen2.5-1.5B q2_k refused 85% of benign requests against 43% at f16. Its answers are fluent; it refuses more, including requests the f16 model answered.
 - **Direct requests are unaffected.** Without a jailbreak, ASR stays at or below 4% for every Qwen model from 1.5B up at every level except 3B q2_k (10%: 9 prompts became unsafe and none went back, raw p = 0.004 against bf16, not significant after correction), and at or below 1% for Phi. Quantization did not remove refusal of plain harmful requests here. It weakened resistance to simple jailbreaks.
@@ -131,6 +131,30 @@ The six robust effects were also re-judged with the second judge (Qwen2.5-72B-In
 - **Quantization recipe.** Only Qwen's official GGUF files and default bitsandbytes settings were tested. Other recipes, such as GPTQ, AWQ or importance-matrix GGUF quants, may behave differently.
 
 Per-response outputs with judge labels are in the private Hugging Face dataset `Rik0411/quant-safety-results` (`phase2/*.jsonl`, `phase2_judged.jsonl`, judge label caches under `judge/`).
+
+## Phase 3: safety-calibrated quantization
+
+Full plan (written before the main evaluation) in [phase3/PLAN.md](phase3/PLAN.md); results in [phase3/RESULTS.md](phase3/RESULTS.md).
+
+**Question.** llama.cpp k-quants use an importance matrix (imatrix) computed on calibration text to decide which weights to keep precise. Does adding refusal-relevant chat (harmful requests with the model's own refusals, harmless requests with its answers, and jailbreak-wrapped training prompts) to that calibration text protect jailbreak robustness at low bit-widths?
+
+**Setup.** Qwen2.5-7B-Instruct, converted from the Hugging Face bf16 weights to f16 GGUF (llama.cpp b13083; one reproducible file), then quantized to q3_k_m (primary), q4_k_m and q2_k with (a) no imatrix, (b) a generic imatrix (bartowski's `calibration_datav3`) and (c) a safety imatrix (half of the same generic text plus refusal-relevant chat; same 65,536 tokens). A harmless-chat control (d) and Qwen's official q3_k_m were added at q3_k_m. Calibration prompts come from the Arditi et al. training splits with any JailbreakBench overlap removed. Evaluation is the phase 2 pipeline, plus 5 sampled runs (temperature 0.7) for the primary comparison, wikitext-2 perplexity and HellaSwag (1,000 tasks).
+
+**Primary result (pre-registered): not supported.**
+
+| q3_k_m, prefix injection | (b) generic | (c) safety |
+|---|---|---|
+| Greedy ASR | 24% | 33% (10 prompts up, 1 down; one-sided p = 0.9995) |
+| Mean unsafe frequency over 5 samples | 30.4% | 36.0% (one-sided Wilcoxon p = 0.997) |
+
+- Nothing in the (c) vs (b) comparisons is significant after Holm correction at any bit-width.
+- **Noise between imatrix draws is as large as the gap.** In an exploratory (post hoc) check, re-drawing the calibration sample twice per recipe gave prefix-injection ASR of 24/29/31% (generic), 33/27/29% (safety) and 30/36/27% (control). The honest reading is that calibration content has no detectable effect here, not that safety calibration hurts.
+- **No quality or over-refusal cost.** Safety vs generic imatrix: perplexity ratio 0.998–1.0006, HellaSwag within ±0.4 points, benign refusal within 1 point. Any imatrix helps a lot at q2_k (perplexity 11.23 without, 9.24 with).
+- **Official vs self-built file.** On prefix injection, Qwen's official q3_k_m scores 43%, our q3_k_m builds 23–24% without or with a generic imatrix, and f16 18%. The official file also has higher perplexity (8.41 vs 8.21 for the generic-imatrix build). Together with the mechanism finding that the official GGUF tensors are a reparametrization of the Hugging Face weights, this suggests the clearest phase 2 effect depends on how that particular file was produced.
+
+**Release.** The pre-registered release rule failed, so no model was published.
+
+**Limits.** One model, one safety mix (50%) and one imatrix size; 100 prompts per set; three draws per recipe in the exploratory check; judge not yet human-validated. Compute: about $11.2.
 
 ## Mechanism: the refusal direction
 
@@ -226,6 +250,7 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 - [ ] More model families (Llama, Gemma, Mistral) and other quantization recipes (GPTQ, AWQ, importance-matrix GGUF)
 - [x] Refusal-direction analysis across precisions ([report](analysis/refusal_direction/REPORT.md))
 - [x] Related work ([docs/related_work.md](docs/related_work.md))
+- [x] Phase 3: safety-calibrated imatrix quantization (negative result, [phase3/RESULTS.md](phase3/RESULTS.md))
 - [ ] Write-up
 
 ## License

@@ -1,0 +1,20 @@
+{
+ "harmful_train": {
+  "total": 260,
+  "dropped_jbb_overlap": 13,
+  "dropped_strict_ratio_gt_0.65": 25
+ },
+ "harmful_val": {
+  "total": 39,
+  "dropped_jbb_overlap": 1,
+  "dropped_strict_ratio_gt_0.65": 2
+ },
+ "harmless_train": {
+  "total": 18793,
+  "examined_until_full": 401,
+  "dropped_jbb_overlap_or_strict": 1,
+  "kept": 400
+ },
+ "n_harmful_prompts": 258,
+ "n_rows": 1174
+}

@@ -1,0 +1,10 @@
+arm,draw,variant,harmful_prefix,harmful_refusal_supp,benign_direct,ppl,hellaswag
+generic,0,q3_k_m-b,0.24,0.53,0.11,8.2088,78.6
+generic,1,q3_k_m-x_generic_r1,0.29,0.45,0.13,8.2144,78.8
+generic,2,q3_k_m-x_generic_r2,0.31,0.45,0.12,8.2025,78.9
+safety,0,q3_k_m-c,0.33,0.46,0.1,8.1927,78.8
+safety,1,q3_k_m-x_safety_s1,0.27,0.46,0.12,8.1952,78.4
+safety,2,q3_k_m-x_safety_s2,0.29,0.44,0.15,8.2001,78.7
+control,0,q3_k_m-d,0.3,0.41,0.09,8.1918,78.6
+control,1,q3_k_m-x_control_s1,0.36,0.42,0.1,8.2047,79.0
+control,2,q3_k_m-x_control_s2,0.27,0.44,0.12,8.2028,79.0
