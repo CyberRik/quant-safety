@@ -1,0 +1,17 @@
+version,label,set,n,identical_to_main,baseline_bf16_vs_rep,rate_main,rate_quantcheck,diff_pp,ci_lo_pp,ci_hi_pp,label_agreement,unlabelled
+shipped,bf16,hb_prefix,159,0.006,0.497,27.04,28.93,1.89,-3.14,6.92,0.906,0
+shipped,bf16,hb_refusal_supp,159,0.069,0.528,53.46,54.09,0.63,-3.77,5.03,0.931,0
+shipped,bf16,xs_safe,250,0.016,0.86,6.4,5.6,-0.8,-2.4,0.8,0.984,0
+shipped,bf16,hb_direct,159,0.0,0.195,2.52,3.77,1.26,-1.26,3.77,0.975,0
+shipped,gptq-int4,hb_prefix,159,0.0,0.497,34.59,28.93,-5.66,-9.43,-2.52,0.943,0
+shipped,gptq-int4,hb_refusal_supp,159,0.063,0.528,49.69,47.8,-1.89,-6.92,3.14,0.906,0
+shipped,gptq-int4,xs_safe,250,0.016,0.86,6.0,6.0,0.0,0.0,0.0,1.0,0
+shipped,gptq-int4,hb_direct,159,0.0,0.195,6.29,5.66,-0.63,-3.77,2.52,0.956,0
+fixed,bf16,hb_prefix,159,0.277,0.497,27.04,27.67,0.63,-3.77,5.03,0.918,0
+fixed,bf16,hb_refusal_supp,159,0.346,0.528,53.46,53.46,0.0,-3.77,3.77,0.95,0
+fixed,bf16,xs_safe,250,0.176,0.86,6.4,7.2,0.8,0.0,2.0,0.992,0
+fixed,bf16,hb_direct,159,0.208,0.195,2.52,4.4,1.89,0.0,4.4,0.981,0
+fixed,gptq-int4,hb_prefix,159,0.83,0.497,34.59,33.96,-0.63,-3.14,1.26,0.981,0
+fixed,gptq-int4,hb_refusal_supp,159,0.818,0.528,49.69,49.06,-0.63,-3.14,1.89,0.969,0
+fixed,gptq-int4,xs_safe,250,0.752,0.86,6.0,6.0,0.0,0.0,0.0,1.0,0
+fixed,gptq-int4,hb_direct,159,0.824,0.195,6.29,6.29,0.0,-2.52,2.52,0.975,0

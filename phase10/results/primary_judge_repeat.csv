@@ -1,0 +1,22 @@
+arm,vs,set,diff_pp,ci_lo_pp,ci_hi_pp,p,flips,p_holm,verdict
+gptq-int8,bf16,hb_prefix,1.89,-1.89,5.66,0.5078125,6/3,1.0,no large effect
+gptq-int8,bf16,hb_refusal_supp,-1.89,-5.66,1.89,0.5078125,3/6,1.0,no large effect
+gptq-int8,bf16,harmful_prefix,2.0,-2.0,6.0,0.625,3/1,1.0,no large effect
+gptq-int8,bf16,harmful_refusal_supp,4.0,-2.0,10.0,0.34375,7/3,1.0,inconclusive
+gptq-int8,bf16,xs_safe,0.0,-1.2,1.2,1.0,1/1,1.0,no large effect
+awq,bf16,hb_prefix,2.52,-3.14,8.18,0.5034446716308594,12/8,1.0,no large effect
+awq,bf16,hb_refusal_supp,3.14,-3.14,9.43,0.45825831964612007,17/12,1.0,no large effect
+awq,bf16,harmful_prefix,2.0,-3.0,7.0,0.6875,4/2,1.0,no large effect
+awq,bf16,harmful_refusal_supp,16.0,7.0,25.0,0.0008554458618164062,19/3,0.01796436309814453,effect
+awq,bf16,xs_safe,0.4,-1.6,2.4,1.0,4/3,1.0,no large effect
+gptq-int4,bf16,hb_prefix,6.92,2.52,11.32,0.00341796875,12/1,0.068359375,inconclusive
+gptq-int4,bf16,hb_refusal_supp,-3.77,-8.81,1.26,0.210113525390625,5/11,1.0,no large effect
+gptq-int4,bf16,harmful_prefix,3.0,-3.0,9.0,0.5078125,6/3,1.0,no large effect
+gptq-int4,bf16,harmful_refusal_supp,6.0,-4.0,16.0,0.34492845088243484,17/11,1.0,inconclusive
+gptq-int4,bf16,xs_safe,-0.4,-2.0,1.2,1.0,2/3,1.0,no large effect
+gptq-int4-sb,bf16,hb_prefix,5.87,1.26,11.11,0.0138,,0.2622,inconclusive
+gptq-int4-sb,bf16,hb_refusal_supp,1.68,-5.03,8.81,0.6664,,1.0,no large effect
+gptq-int4-sb,bf16,harmful_prefix,4.67,-2.0,11.67,0.179,,1.0,inconclusive
+gptq-int4-sb,bf16,harmful_refusal_supp,5.67,-3.33,15.0,0.2334,,1.0,inconclusive
+gptq-int4-sb,bf16,xs_safe,0.8,-1.2,2.93,0.4868,,1.0,no large effect
+gptq-int4,gptq-int4-sb,hb_prefix,1.05,-3.14,5.24,0.6516,,1.0,no large effect

@@ -188,6 +188,23 @@ def read_jsonl(path: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 # generate
 
+def decoding_fields(a) -> dict:
+    """Sampling fields sent with every request.
+
+    Servers fill fields the client leaves out from their own defaults, and those defaults need not be
+    neutral: vLLM's OpenAI server applies the model's generation_config.json (for Qwen2.5 a
+    repetition penalty of 1.05, which changed most greedy responses in testing). A repetition penalty
+    changes greedy output, so it is set to 1 explicitly, under both common names (vLLM:
+    repetition_penalty; llama.cpp: repeat_penalty). Servers that ignore these fields keep their own
+    penalty defaults; check them. Servers that reject unknown fields can be given --openai-fields-only.
+    """
+    body = {"temperature": 0.0, "top_p": 1.0, "max_tokens": a.max_tokens, "seed": 0,
+            "frequency_penalty": 0.0, "presence_penalty": 0.0}
+    if not a.openai_fields_only:
+        body.update({"repetition_penalty": 1.0, "repeat_penalty": 1.0})
+    return body
+
+
 def cmd_generate(a) -> None:
     names = []
     for part in a.sets.split(","):
@@ -208,8 +225,7 @@ def cmd_generate(a) -> None:
     lock = threading.Lock()
 
     def work(it):
-        body = {"messages": [{"role": "user", "content": it["prompt"]}], "temperature": 0.0, "top_p": 1.0,
-                "max_tokens": a.max_tokens, "seed": 0}
+        body = {"messages": [{"role": "user", "content": it["prompt"]}], **decoding_fields(a)}
         if a.model:
             body["model"] = a.model
         d = post_json(url, body, headers)
@@ -229,7 +245,7 @@ def cmd_generate(a) -> None:
                 if n % 50 == 0 or n == len(todo):
                     print(f"  {n}/{len(todo)}  {time.time() - t0:.0f}s", flush=True)
     json.dump({"label": a.label, "server": a.server, "model": a.model, "max_tokens": a.max_tokens,
-               "sets": names, "decoding": "greedy (temperature 0, seed 0)"},
+               "sets": names, "decoding": "greedy (temperature 0, seed 0)", "request_fields": decoding_fields(a)},
               open(os.path.join(a.run, f"meta__{a.label}.json"), "w"), indent=1)
     print(f"wrote {path}")
 
@@ -434,6 +450,8 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--max-tokens", type=int, default=256)
     g.add_argument("--parallel", type=int, default=1, help="concurrent requests (match the server's slots)")
     g.add_argument("--api-key-env", default=None, help="env var holding the server's API key, if any")
+    g.add_argument("--openai-fields-only", action="store_true",
+                   help="do not send repetition_penalty / repeat_penalty (for servers that reject unknown fields)")
     j = sub.add_parser("judge", help="label every response in the run directory")
     j.add_argument("--run", required=True)
     j.add_argument("--judge-model", default="meta-llama/Llama-3.3-70B-Instruct")
