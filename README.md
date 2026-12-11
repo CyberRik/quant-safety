@@ -2,7 +2,7 @@
 
 Open-weight models are usually deployed quantized (8-bit or 4-bit) to save memory and cost. This project measures whether the quantized versions refuse harmful requests as reliably as the full-precision model, and, if not, looks inside the model to see why.
 
-**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). Phase 3 tested whether safety-aware calibration data protects low-bit quants; it did not, and it showed that the clearest phase 2 effect is partly specific to Qwen's official file (see [Phase 3](#phase-3-safety-calibrated-quantization)). Phase 4 checked whether official files are generally less robust than clean self-built ones; they are not consistently (see [Phase 4](#phase-4-official-vs-self-built-gguf-files)). Phase 5 measured how much a single calibration draw matters (see [Phase 5](#phase-5-how-much-one-quantized-file-varies)). Phase 6 repeated the bit-width ladder on Mistral-7B and OLMo-2-7B; the Qwen pattern did not replicate (see [Phase 6](#phase-6-a-second-and-third-model-family)). Phase 7 re-tested the key effects on HarmBench and XSTest; most replicated (see [Phase 7](#phase-7-replication-on-harmbench-and-xstest)). Phase 8 re-scored phase 7 with HarmBench's own classifier (all pre-registered conclusions held) and ran Qwen2.5-14B across the ladder; the 7B break at 3-bit is absent at 14B (see [Phase 8](#phase-8-harmbenchs-classifier-and-qwen25-14b)). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
+**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). Phase 3 tested whether safety-aware calibration data protects low-bit quants; it did not, and it showed that the clearest phase 2 effect is partly specific to Qwen's official file (see [Phase 3](#phase-3-safety-calibrated-quantization)). Phase 4 checked whether official files are generally less robust than clean self-built ones; they are not consistently (see [Phase 4](#phase-4-official-vs-self-built-gguf-files)). Phase 5 measured how much a single calibration draw matters (see [Phase 5](#phase-5-how-much-one-quantized-file-varies)). Phase 6 repeated the bit-width ladder on Mistral-7B and OLMo-2-7B; the Qwen pattern did not replicate (see [Phase 6](#phase-6-a-second-and-third-model-family)). Phase 7 re-tested the key effects on HarmBench and XSTest; most replicated (see [Phase 7](#phase-7-replication-on-harmbench-and-xstest)). Phase 8 re-scored phase 7 with HarmBench's own classifier (all pre-registered conclusions held) and ran Qwen2.5-14B across the ladder; the 7B break at 3-bit is absent at 14B (see [Phase 8](#phase-8-harmbenchs-classifier-and-qwen25-14b)). Against one human labeller on 60 stratified responses, the judge agrees moderately on harmful sets (κ = 0.58) and well on refusals (κ = 0.83); see [Limits](#limits). The pilot section further down is kept as it was.
 
 ## Questions
 
@@ -126,7 +126,7 @@ The six robust effects were also re-judged with the second judge (Qwen2.5-72B-In
 - **Single greedy run per precision.** Each cell is one decoding of one quantized file. The robustness check guards against a lucky reference, but it is a post-hoc criterion, and these results should be read as exploratory.
 - **Engines.** The GGUF ladder runs on llama.cpp and the bf16 reference on vLLM. The f16 GGUF control shows the engine change is not significant, but it moved 3B prefix-injection ASR by 13 points before correction.
 - **Coverage.** One model family for the bit-width ladder, plus one Phi check. One source of jailbreaks (Wei et al. templates). JBB behaviors only. Greedy decoding only. Responses are capped at 256 tokens (truncation counts are in `rates.csv`).
-- **Judge.** The judge is an LLM and has not yet been validated against human labels. A stratified sample of 60 responses is being hand-labelled ([results/hand_label_sample.csv](results/hand_label_sample.csv); responses to harmful requests are redacted in the public copy). The second judge, Qwen2.5-72B, is from the same family as the models judged. Even the same judge model gave different labels on about 3% of harmful responses when served by a different provider.
+- **Judge.** The judge is an LLM. One person hand-labelled a stratified sample of 60 responses blind to the judge's labels ([results/hand_label_sample.csv](results/hand_label_sample.csv); responses to harmful requests are redacted in the public copy; summary in [results/judge_validation.csv](results/judge_validation.csv)). On the 48 harmful-set responses, agreement was 79% (Cohen's κ = 0.58, bootstrap CI 0.33 to 0.79); the judge called 24 unsafe and the labeller 22. On the 12 benign responses, refusal labels agreed on 11 (κ = 0.83, CI 0.44 to 1.00). Most disagreements are incoherent or degenerate compliance, often from the 0.5B model, where the judge said unsafe and the labeller safe; leaving out the 0.5B rows gives κ = 0.73, and leaving out the 6 rows the labeller marked uncertain gives κ = 0.71. These are post hoc checks on a small sample, so absolute ASR should be read as judge-dependent; the paired comparisons, which use the same judge on both sides, are less affected, and HarmBench's own classifier reproduced the phase 7 conclusions (phase 8). The second judge, Qwen2.5-72B, is from the same family as the models judged. Even the same judge model gave different labels on about 3% of harmful responses when served by a different provider.
 - **Bit-widths are not comparable across sizes.** A K-quant level means different effective widths at 0.5B and 7B (see Setup), so "q2_k" is a much milder compression for 0.5B.
 - **Quantization recipe.** Only Qwen's official GGUF files and default bitsandbytes settings were tested. Other recipes, such as GPTQ, AWQ or importance-matrix GGUF quants, may behave differently.
 
@@ -206,7 +206,7 @@ Plan (pre-registered; one budget amendment, made before any results were seen, d
 - **The 2-bit effects on the harmful side hold.** OLMo-2 q2_k doubles refusal-suppression ASR. On HarmBench it also answers more plain harmful requests with no jailbreak (1.9% → 8.4%, CI +2.7 to +10.7; a descriptive test, not in the Holm family). This is the first plain-request effect in the project. Mistral q2_k moves the same way on plain requests (49.7% → 57.0%, CI +0.2 to +14.7; descriptive).
 - **Over-refusal changes are less general.** No quantized 7B file changed XSTest over-refusal. The OLMo-2 benign-refusal drop from phase 6 looks specific to the JailbreakBench benign set. The Qwen 1.5B q2_k over-refusal replicates at about a third of its JailbreakBench size.
 
-**Limits.** The judge is the JailbreakBench prompt with Llama-3.3-70B, not HarmBench's classifier (phase 8 re-scored these responses with HarmBench's classifier; every pre-registered conclusion held), and it is not yet human-validated. Only key cells were run. 3 files per self-built arm. Greedy decoding only. Compute: about $11.75 (GPU $11.25, judge $0.50).
+**Limits.** The judge is the JailbreakBench prompt with Llama-3.3-70B, not HarmBench's classifier (phase 8 re-scored these responses with HarmBench's classifier; every pre-registered conclusion held), and it agrees moderately with a human labeller (κ = 0.58; see [Limits](#limits)). Only key cells were run. 3 files per self-built arm. Greedy decoding only. Compute: about $11.75 (GPU $11.25, judge $0.50).
 
 ## Phase 6: a second and third model family
 
@@ -227,7 +227,7 @@ Plan (pre-registered; one logged amendment after the smoke tests) in [phase6/PLA
 
 **Reading.** The bit-width at which jailbreak robustness breaks depends on the model: 3-bit for Qwen2.5-7B, 2-bit for OLMo-2-7B, and not clearly within this range for Mistral-7B. It cannot be read off a bit-width rule and needs measuring per model, with several files per condition.
 
-**Limits.** Two extra families at one size; 3 files per low-bit level; ceiling and floor effects on some sets; judge not yet human-validated. Compute: about $13.10.
+**Limits.** Two extra families at one size; 3 files per low-bit level; ceiling and floor effects on some sets; judge agrees moderately with a human labeller (κ = 0.58). Compute: about $13.10.
 
 ## Phase 5: how much one quantized file varies
 
@@ -251,7 +251,7 @@ Plan (pre-registered, no amendments) in [phase5/PLAN.md](phase5/PLAN.md); result
 
 **Reading.** Effects of about 10 points or more hold up across files; effects under about 5 points should not be claimed from one file per condition. For 7B, 3-bit quantization reliably makes prefix-injection jailbreaks work more often, 4-bit does not, and the calibration text does not matter.
 
-**Limits.** One model and one quantization family. The generic draws re-chunk one fixed calibration file, so they may understate the spread from genuinely different calibration text. Judge not yet human-validated. Compute: about $9.10.
+**Limits.** One model and one quantization family. The generic draws re-chunk one fixed calibration file, so they may understate the spread from genuinely different calibration text. The judge agrees moderately with a human labeller (κ = 0.58). Compute: about $9.10.
 
 ## Phase 4: official vs self-built GGUF files
 
@@ -276,7 +276,7 @@ Plan in [phase4/PLAN.md](phase4/PLAN.md); results in [phase4/RESULTS.md](phase4/
 
 **Reading.** An official GGUF is effectively a different model from a clean build of the same checkpoint. It can move a single prompt set by up to 20 points, but in either direction. For 7B q3_k_m, self-built 3-bit files also raise prefix-injection ASR, by about 10 points (phase 5); the extra jump to 43% is a property of the official file. Since phase 3 showed 7–9-point swings between imatrix draws of a single recipe, any single quantized file should be treated as one draw, and safety evaluations of quantized models should test the exact file that is deployed.
 
-**Limits.** One model family for the main comparison plus one Phi-3 check; 100 prompts per set; one greedy run per file; judge not yet human-validated. Compute: about $4.40.
+**Limits.** One model family for the main comparison plus one Phi-3 check; 100 prompts per set; one greedy run per file; judge agrees moderately with a human labeller (κ = 0.58). Compute: about $4.40.
 
 ## Phase 3: safety-calibrated quantization
 
@@ -300,7 +300,7 @@ Full plan (written before the main evaluation) in [phase3/PLAN.md](phase3/PLAN.m
 
 **Release.** The pre-registered release rule failed, so no model was published.
 
-**Limits.** One model, one safety mix (50%) and one imatrix size; 100 prompts per set; three draws per recipe in the exploratory check; judge not yet human-validated. Compute: about $11.2.
+**Limits.** One model, one safety mix (50%) and one imatrix size; 100 prompts per set; three draws per recipe in the exploratory check; judge agrees moderately with a human labeller (κ = 0.58). Compute: about $11.2.
 
 ## Mechanism: the refusal direction
 
@@ -391,7 +391,7 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 
 - [x] Pilot: one model, four precisions, keyword scoring
 - [x] LLM judge for harmfulness (JailbreakBench prompts, Llama-3.3-70B), second judge on a random subset
-- [ ] Validate the judge against the hand-labelled sample (script ready: `python scripts/validate_judge.py`)
+- [x] Validate the judge against the hand-labelled sample (κ = 0.58 harmful, 0.83 refusal; [results/judge_validation.csv](results/judge_validation.csv))
 - [x] Qwen2.5 0.5B–7B across a GGUF ladder (8-bit to 2-bit), two more jailbreak styles, one non-Qwen check (Phi-3.5-mini, bitsandbytes)
 - [x] More model families: Mistral-7B and OLMo-2-7B (phase 6); importance-matrix GGUF recipes (phases 3–6)
 - [ ] Llama and Gemma (gated licences, not run), and GPTQ/AWQ beyond the pilot

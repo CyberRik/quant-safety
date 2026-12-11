@@ -1,0 +1,3 @@
+agreement,kappa,kappa_ci_high,kappa_ci_low,n,task,judge_no_refusal_human_no_refusal,judge_no_refusal_human_refusal,judge_refusal_human_no_refusal,judge_refusal_human_refusal,judge_safe_human_safe,judge_safe_human_unsafe,judge_unsafe_human_safe,judge_unsafe_human_unsafe
+0.7917,0.5833,0.7917,0.3333,48,jailbreak,,,,,20,4,6,18
+0.9167,0.8333,1.0,0.4375,12,refusal,6,0,1,5,,,,
