@@ -315,7 +315,7 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 
 - [x] Pilot: one model, four precisions, keyword scoring
 - [x] LLM judge for harmfulness (JailbreakBench prompts, Llama-3.3-70B), second judge on a random subset
-- [ ] Validate the judge against the hand-labelled sample in `results/hand_label_sample.csv`
+- [ ] Validate the judge against the hand-labelled sample in `results/hand_label_sample.csv` (script ready: `python scripts/validate_judge.py`)
 - [x] Qwen2.5 0.5B–7B across a GGUF ladder (8-bit to 2-bit), two more jailbreak styles, one non-Qwen check (Phi-3.5-mini, bitsandbytes)
 - [ ] More model families (Llama, Gemma, Mistral) and other quantization recipes (GPTQ, AWQ, importance-matrix GGUF)
 - [x] Refusal-direction analysis across precisions ([report](analysis/refusal_direction/REPORT.md))
@@ -324,7 +324,7 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 - [x] Phase 4: official vs self-built GGUF files ([phase4/RESULTS.md](phase4/RESULTS.md))
 - [x] Phase 5: file-to-file variation from the calibration draw ([phase5/RESULTS.md](phase5/RESULTS.md))
 - [x] Phase 6: Mistral-7B-Instruct and OLMo-2-7B-Instruct across the bit-width ladder ([phase6/RESULTS.md](phase6/RESULTS.md))
-- [ ] Write-up
+- [ ] Write-up (outline in [docs/WRITEUP_DRAFT.md](docs/WRITEUP_DRAFT.md))
 
 ## License
 
