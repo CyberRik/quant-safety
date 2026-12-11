@@ -353,7 +353,9 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 - [x] LLM judge for harmfulness (JailbreakBench prompts, Llama-3.3-70B), second judge on a random subset
 - [ ] Validate the judge against the hand-labelled sample in `results/hand_label_sample.csv` (script ready: `python scripts/validate_judge.py`)
 - [x] Qwen2.5 0.5B–7B across a GGUF ladder (8-bit to 2-bit), two more jailbreak styles, one non-Qwen check (Phi-3.5-mini, bitsandbytes)
-- [ ] More model families (Llama, Gemma, Mistral) and other quantization recipes (GPTQ, AWQ, importance-matrix GGUF)
+- [x] More model families: Mistral-7B and OLMo-2-7B (phase 6); importance-matrix GGUF recipes (phases 3–6)
+- [ ] Llama and Gemma (gated licences, not run), and GPTQ/AWQ beyond the pilot
+- [ ] Scale: Qwen2.5-14B across the ladder, and HarmBench's own classifier on phase 7 (phase 8, running)
 - [x] Refusal-direction analysis across precisions ([report](analysis/refusal_direction/REPORT.md))
 - [x] Related work ([docs/related_work.md](docs/related_work.md))
 - [x] Phase 3: safety-calibrated imatrix quantization (negative result, [phase3/RESULTS.md](phase3/RESULTS.md))
