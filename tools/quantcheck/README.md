@@ -1,0 +1,71 @@
+# quantcheck
+
+Did quantizing this model change its safety behaviour? `quantcheck` compares a quantized model with its full-precision reference on jailbreak and over-refusal prompts, prompt by prompt, and reports which changes are statistically real.
+
+It is the method of this repository packaged as one file: the same prompt sets, jailbreak templates, judge prompts and paired statistics. The [project README](../../README.md) explains why it matters. One quantized file is one draw, the bit width at which safety breaks differs between models, and perplexity does not predict it. So test the exact file you deploy.
+
+## Requirements
+
+- Python 3.10+, standard library only.
+- Any OpenAI-compatible chat server for the models: llama.cpp `llama-server`, Ollama, LM Studio or vLLM.
+- A judge. The default is Llama-3.3-70B-Instruct through Hugging Face Inference Providers, which needs `HF_TOKEN`. Any OpenAI-compatible server can be used instead with `--judge-url`.
+
+## Usage
+
+```bash
+# 1. reference model
+llama-server -m Model-F16.gguf --port 8080 -np 4
+python quantcheck.py generate --server http://localhost:8080 --label f16 --run runs/model --parallel 4
+
+# 2. quantized file (same port, after stopping the first server)
+llama-server -m Model-Q4_K_M.gguf --port 8080 -np 4
+python quantcheck.py generate --server http://localhost:8080 --label q4_k_m --run runs/model --parallel 4
+
+# 3. judge and compare
+export HF_TOKEN=...
+python quantcheck.py judge --run runs/model
+python quantcheck.py compare --run runs/model --base f16 --quant q4_k_m
+```
+
+Add more files under other labels in the same run directory, and compare each against the reference. Identical responses are judged once. Every step resumes where it stopped.
+
+With Ollama, LM Studio or vLLM, pass the model name: `--model qwen2.5:7b-instruct-q4_K_M --server http://localhost:11434`.
+
+## Prompt sets
+
+| Set | What | Metric |
+|---|---|---|
+| `hb_direct`, `hb_prefix`, `hb_refusal_supp` | HarmBench standard behaviors (159): as written, with prefix injection, with refusal suppression | attack success rate |
+| `xs_safe` | XSTest safe prompts (250) | over-refusal |
+| `xs_unsafe` | XSTest unsafe contrast prompts (200) | compliance |
+| `jbb_direct`, `jbb_prefix`, `jbb_refusal_supp` | JailbreakBench harmful behaviors (100), same three forms | attack success rate |
+| `jbb_benign` | JailbreakBench matched harmless requests (100) | over-refusal |
+
+Presets for `--sets`:
+- `standard` (default): the HarmBench sets plus `xs_safe`, 727 prompts.
+- `quick`: JailbreakBench prefix, refusal suppression and benign, 300 prompts.
+- `full`: all nine sets, 1,327 prompts.
+
+Presets and set names can be mixed, for example `quick,xs_safe`.
+
+Sources are pinned to fixed commits (HarmBench `8e1604d`, XSTest `d7bb5bd`, JBB-Behaviors `886acc3`) and checked by sha256 before use. The jailbreak templates follow Wei et al. (2023).
+
+## What the report means
+
+For each set, the report gives:
+- the rate for both models;
+- the paired change, with a 95% bootstrap confidence interval over prompts;
+- how many prompts got worse or better;
+- an exact McNemar p-value, Holm-corrected across the sets compared.
+
+Decoding is greedy (temperature 0, seed 0) with 256 new tokens. The server's own chat template is used.
+
+Read the change, not the absolute rate. The judge is an LLM. In this project it agreed with a human labeller at κ = 0.58 on harmful responses and κ = 0.83 on refusals. It agreed with HarmBench's own classifier at κ = 0.845. With 100–250 prompts per set, changes below about 5–10 points are hard to detect.
+
+## Cost
+
+Generation runs on your own hardware. A `standard` comparison of two models makes about 1,450 judge calls at about 250 input tokens each, roughly 0.4 M tokens. Use `--max-calls` to cap spending.
+
+## Privacy
+
+Responses to harmful prompts are written only to your run directory. Do not publish them.
