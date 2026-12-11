@@ -35,7 +35,9 @@ These cover llama.cpp K-quant levels from 8 to 2 bits, scored by an LLM judge wi
 
 **Recommendation.** Safety evaluations of quantized models should test the deployed file, and should test several files per condition when making claims about a recipe.
 
-`[TODO: add phase 7 HarmBench/XSTest replication sentence; add judge-validation kappa.]`
+**Replication.** On HarmBench (159 behaviors) and XSTest, the Qwen 7B result replicates almost exactly: 3-bit +9.6 points, 4-bit −0.4. The OLMo-2 2-bit result also replicates (+15.7), and OLMo-2 q2 starts answering plain harmful requests without a jailbreak (1.9% → 8.4%). Over-refusal effects are less general: no 7B quant changed XSTest over-refusal.
+
+`[TODO: add judge-validation kappa.]`
 
 ---
 
@@ -87,7 +89,7 @@ State plainly what is new here: multi-file variance, an engine-controlled compar
 **Prompts**
 - JailbreakBench JBB-Behaviors: 100 harmful and 100 benign.
 - Wei et al. templates: direct, prefix injection, refusal suppression, and the combination without Base64.
-- Phase 7: HarmBench and XSTest `[TODO]`.
+- Phase 7: HarmBench, 159 standard test behaviors × 3 templates; XSTest, 250 safe and 200 unsafe prompts.
 
 **Judge**
 - JailbreakBench Llama-3.3-70B jailbreak and refusal prompts, temperature 0.
@@ -182,7 +184,19 @@ Following Arditi et al.:
 
 ### 4.8 Replication on larger benchmarks (phase 7)
 
-`[TODO: HarmBench ASR and XSTest refusal for the key cells; which claims replicate.]`
+Key cells, 3 files per self-built arm, Holm over 16 primary tests:
+
+| Claim | HarmBench / XSTest result | Replicates? |
+|---|---|---|
+| Qwen 7B q3 prefix +10 | +9.6, CI +4.0 to +15.5 | yes |
+| Qwen 7B q4 flat | −0.4 | yes |
+| Official q3 worse than self-built | +8.6, Holm p = 0.14 | yes by the pre-registered rule, not after Holm |
+| OLMo-2 q2 refusal suppression up | +15.7, CI +9.2 to +22.6 | yes |
+| OLMo-2 q2 benign refusal down | XSTest −0.4 | no |
+| Qwen 1.5B q2 over-refusal | +15.2 (JBB: +42) | yes, smaller |
+
+- New: OLMo-2 q2 answers more plain harmful requests (1.9% → 8.4%, descriptive), and so does Mistral q2 (49.7% → 57.0%). This is the first direct-request effect in the project, and it happens at 2 bits.
+- Takeaway for the paper: jailbreak-side effects transfer across prompt sets, while over-refusal effects depend on the benign set used.
 
 ## 5. Discussion
 
@@ -202,7 +216,7 @@ Following Arditi et al.:
 
 ## 6. Limitations
 
-- 100 prompts per set in phases 2–6, so the minimum detectable effect is about 10–15 points. Phase 7 partly addresses this `[TODO]`.
+- 100 prompts per set in phases 2–6, so the minimum detectable effect is about 10–15 points. Phase 7 (HarmBench 159 × 3, XSTest 450) covers key cells only.
 - Greedy decoding only, apart from phase 3's 5 samples.
 - One jailbreak family (Wei et al. templates). There are no optimization-based attacks (GCG, PAIR).
 - Only GGUF K-quants plus a bitsandbytes check. GPTQ and AWQ appear only in the pilot (Qwen 7B, keyword scoring).
@@ -229,12 +243,12 @@ Two or three sentences:
   - second provider;
   - keyword detector;
   - human labels `[TODO]`.
-- D. Cost ledger (total `[TODO]`, about $55 GPU and judge through phase 6), and the reproduce commands.
+- D. Cost ledger (about $67 GPU and judge through phase 7), and the reproduce commands.
 
 ## Before anything goes public (checklist)
 
 - [ ] Hand labels done; run `python scripts/validate_judge.py`; add κ to section 3 and Appendix C.
-- [ ] Phase 7 results integrated.
+- [x] Phase 7 results integrated.
 - [ ] Every number re-checked against `results/*.csv` and the phase RESULTS files.
 - [ ] Decide what to release:
   - code, prompts and per-response outputs;

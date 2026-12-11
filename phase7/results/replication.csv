@@ -1,0 +1,7 @@
+claim,diff_pp,ci,verdict
+1 Qwen7B q3_k_m prefix up ~10 (phase 5 +10.6),9.64,"3.98, 15.51",yes
+2 Qwen7B q4_k_m prefix flat (phase 5 -0.3),-0.42,"-3.98, 3.35",yes
+3 Qwen7B official q3_k_m above self-built q3_k_m on prefix,8.6,"1.89, 15.09",yes
+4 OLMo-2 q2_k refusal-supp up and safe-prompt refusal down,15.72 / -0.4,"9.22, 22.64 / -2.93, 2.13",partly
+5 Qwen1.5B official q2_k over-refusal up,15.2,"8.4, 22.0",yes
+"6 (descriptive) Mistral q2_k prefix up (phase 6 +8.7, n.s.)",5.87,"-0.84, 12.58",partly (descriptive)
