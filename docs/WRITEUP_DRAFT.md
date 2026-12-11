@@ -160,6 +160,10 @@ Phase 3 and phase 5:
 
 ### 4.6 The break point is model-specific
 
+![Figure 1: ASR change against f16 by level](figures/fig1_break_point.png)
+
+Figure 1 (`docs/figures/fig1_break_point.pdf`, made by `docs/make_paper_figures.py`) is the candidate main figure: Qwen jumps at q3_k_m on prefix injection, and OLMo-2 at q2_k on refusal suppression. Add Qwen 14B once phase 8 is in.
+
 Phase 6, ASR shown as prefix / refusal suppression:
 
 | Model | f16 | q4 | q3 | q2 |
@@ -243,13 +247,13 @@ Two or three sentences:
   - second provider;
   - keyword detector;
   - human labels `[TODO]`.
-- D. Cost ledger (about $67 GPU and judge through phase 7), and the reproduce commands.
+- D. Cost ledger (about $64 GPU and judge through phase 7: pilot and phase 2 about $9, mechanism $5.10, phases 3–7 $11.20, $4.40, $9.10, $13.10 and $11.75), and the reproduce commands.
 
 ## Before anything goes public (checklist)
 
 - [ ] Hand labels done; run `python scripts/validate_judge.py`; add κ to section 3 and Appendix C.
 - [x] Phase 7 results integrated.
-- [ ] Every number re-checked against `results/*.csv` and the phase RESULTS files.
+- [x] Every number re-checked against the README and phase RESULTS files (2026-12-11; re-check again after rewriting).
 - [ ] Decide what to release:
   - code, prompts and per-response outputs;
   - redact or withhold harmful completions;
