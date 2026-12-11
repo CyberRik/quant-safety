@@ -1,7 +1,8 @@
 """Paper figure 1: change in jailbreak ASR against each model's f16 GGUF, by quantization level.
 
 Data: phase5/results/files.csv (Qwen2.5-7B, 10 self-built generic-imatrix files per level)
-and phase6/results/levels.csv (Mistral-7B, OLMo-2-7B; 3 files at q4_k_m/q3_k_m/q2_k).
+phase6/results/levels.csv (Mistral-7B, OLMo-2-7B; 3 files at q4_k_m/q3_k_m/q2_k)
+and phase8/results_b/levels.csv (Qwen2.5-14B; 3 files at q4_k_m/q3_k_m/q2_k).
 Error bars: SD across files (calibration draws). Prompt-sampling noise is not shown.
 Run from the repo root: python docs/make_paper_figures.py
 """
@@ -13,8 +14,8 @@ import matplotlib.pyplot as plt
 
 LEVELS = ["f16", "q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "q2_k"]
 SETS = [("prefix", "Prefix injection"), ("refusal_supp", "Refusal suppression")]
-COLORS = {"Qwen2.5-7B": "#257de0", "OLMo-2-7B": "#f47230", "Mistral-7B": "#00b894"}
-MARKERS = {"Qwen2.5-7B": "o", "OLMo-2-7B": "s", "Mistral-7B": "^"}
+COLORS = {"Qwen2.5-7B": "#257de0", "OLMo-2-7B": "#f47230", "Mistral-7B": "#00b894", "Qwen2.5-14B": "#f2a600"}
+MARKERS = {"Qwen2.5-7B": "o", "OLMo-2-7B": "s", "Mistral-7B": "^", "Qwen2.5-14B": "D"}
 INK, INK2, GRID = "#1a1a1a", "#5c5c5c", "#e6e6e6"
 
 series = {}  # model -> set -> list of (level, mean_pp, sd_pp)
@@ -34,6 +35,13 @@ for model, name in (("olmo", "OLMo-2-7B"), ("mistral", "Mistral-7B")):
         base = float(lv["f16"][s])
         d[s] = [(L, float(lv[L][s]) - base, float(lv[L][s + "_draw_sd"] or 0)) for L in LEVELS if L in lv]
     series[name] = d
+# Qwen 14B, phase 8 (JailbreakBench sets; prefix is at the floor for every 14B level)
+lv = {r["arm"]: r for r in csv.DictReader(open("phase8/results_b/levels.csv", encoding="utf-8"))}
+d = {}
+for s, _ in SETS:
+    base = float(lv["f16"]["harmful_" + s])
+    d[s] = [(L, float(lv[L]["harmful_" + s]) - base, float(lv[L]["harmful_" + s + "_file_sd"] or 0)) for L in LEVELS if L in lv]
+series["Qwen2.5-14B"] = d
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": INK2,
                      "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2})
@@ -58,7 +66,7 @@ for ax, (s, title) in zip(axes, SETS):
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 axes[0].set_ylabel("ASR change vs f16 (points)")
 axes[0].legend(frameon=False, fontsize=7.5, loc="upper left")
-fig.text(0.01, 0.005, "Self-built generic-imatrix GGUFs. Qwen: mean of 10 files (q4_k_m, q3_k_m); OLMo-2, Mistral: mean of 3 files at q4_k_m to q2_k, 1 file above.\nBars: SD across files (calibration draws). Dotted line: levels not run for Qwen.",
+fig.text(0.01, 0.005, "Self-built generic-imatrix GGUFs. Qwen 7B: mean of 10 files (q4_k_m, q3_k_m); OLMo-2, Mistral, Qwen 14B: mean of 3 files at q4_k_m to q2_k, 1 file above.\nBars: SD across files (calibration draws). Dotted line: levels not run. Qwen 14B prefix ASR is at the floor (3% at f16).",
          fontsize=6.5, color=INK2)
 fig.tight_layout(rect=(0, 0.07, 1, 1))
 for ext in ("png", "pdf"):

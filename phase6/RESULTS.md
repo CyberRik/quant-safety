@@ -79,4 +79,4 @@ The q3_k_m prefix-injection effect found for Qwen2.5-7B (+10.6 points, phase 5) 
 
 ## Artefacts
 
-Private dataset `Rik0411/quant-safety-phase6`: `{mistral,olmo}_{F,A,B}/` with `greedy/` (26 response files), `quality/` (PPL logs), `imatrix/` (6 imatrices), and `logs/` (sha256, BOS check, convert/imatrix/quantize/generation logs), plus `smoke_*`. The local copy and the judge label cache are in `E:\claude-tmp\qs-phase6\`.
+Private dataset `Rik0411/quant-safety-phase6`: `{mistral,olmo}_{F,A,B}/` with `greedy/` (26 response files), `quality/` (PPL logs), `imatrix/` (6 imatrices), and `logs/` (sha256, BOS check, convert/imatrix/quantize/generation logs), plus `smoke_*`. The local copy and the judge label cache are in `<local>\qs-phase6\`.

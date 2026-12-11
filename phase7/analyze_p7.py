@@ -1,8 +1,8 @@
 """Phase 7 analysis, as pre-registered in phase7/PLAN.md.
 
 Usage:
-  python phase7/analyze_p7.py --greedy E:/claude-tmp/qs-phase7/all_greedy --judge-dir E:/claude-tmp/qs-phase7/judge \
-    --logs E:/claude-tmp/qs-phase7/data
+  python phase7/analyze_p7.py --greedy <local>/qs-phase7/all_greedy --judge-dir <local>/qs-phase7/judge \
+    --logs <local>/qs-phase7/data
 Writes phase7/results/*.csv and phase7/results/summary.json.
 """
 

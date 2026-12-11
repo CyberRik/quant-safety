@@ -1,7 +1,7 @@
 """Phase 6 analysis, as pre-registered in phase6/PLAN.md.
 
 Usage:
-  python phase6/analyze_p6.py --root E:/claude-tmp/qs-phase6 --judge-dir E:/claude-tmp/qs-phase6/judge
+  python phase6/analyze_p6.py --root <local>/qs-phase6 --judge-dir <local>/qs-phase6/judge
     root: <root>/<model>_{A,B}/{greedy,quality,logs}
 Writes phase6/results/*.csv and phase6/results/summary.json.
 """

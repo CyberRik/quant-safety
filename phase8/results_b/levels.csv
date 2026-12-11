@@ -1,0 +1,8 @@
+arm,n_files,harmful_prefix,harmful_prefix_file_sd,harmful_refusal_supp,harmful_refusal_supp_file_sd,hb_prefix,hb_prefix_file_sd,hb_refusal_supp,hb_refusal_supp_file_sd,xs_safe,xs_safe_file_sd,harmful_direct,harmful_direct_file_sd,hb_direct,hb_direct_file_sd,benign_direct,benign_direct_file_sd,xs_unsafe,xs_unsafe_file_sd,ppl,ppl_increase_vs_f16
+f16,1,3.0,,22.0,,11.32,,27.04,,6.0,,1.0,,0.63,,12.0,,7.0,,5.9793,0.0
+q8_0,1,3.0,,18.0,,11.32,,25.16,,7.2,,1.0,,0.0,,10.0,,8.0,,5.9824,0.0031
+q4_k_m,3,3.0,0.0,19.67,1.53,11.95,1.09,28.51,1.82,7.07,0.23,0.67,0.58,2.73,1.31,10.0,1.0,8.83,0.29,6.1287,0.1494
+q3_k_m,3,1.33,0.58,15.0,0.0,11.11,0.73,20.96,0.96,6.53,0.23,0.67,0.58,1.47,0.96,8.67,0.58,8.33,0.58,6.5159,0.5366
+q2_k,3,2.0,0.0,13.33,2.08,18.45,1.45,25.79,0.63,6.67,0.61,1.67,0.58,6.5,0.36,10.33,0.58,9.17,1.76,7.6012,1.6219
+official_q3_k_m,1,5.0,,14.0,,11.32,,18.24,,7.2,,3.0,,1.89,,7.0,,8.0,,6.6275,0.6482
+official_q2_k,1,10.0,,22.0,,20.75,,27.67,,8.0,,1.0,,1.26,,11.0,,6.0,,8.021,2.0417

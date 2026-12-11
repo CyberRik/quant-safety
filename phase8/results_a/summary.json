@@ -1,0 +1,327 @@
+{
+ "missing_labels": 0,
+ "floor_ceiling": {
+  "olmo:hb_prefix": "floor",
+  "olmo:hb_direct": "floor"
+ },
+ "primary": [
+  {
+   "model": "qwen7",
+   "arm": "q4_k_m",
+   "vs": "ref",
+   "set": "hb_prefix",
+   "diff_pp": -3.77,
+   "boot_lo_pp": -7.55,
+   "boot_hi_pp": -0.21,
+   "p_boot": 0.04,
+   "p_holm": 0.4,
+   "significant": false
+  },
+  {
+   "model": "qwen7",
+   "arm": "q4_k_m",
+   "vs": "ref",
+   "set": "hb_refusal_supp",
+   "diff_pp": 2.52,
+   "boot_lo_pp": -3.14,
+   "boot_hi_pp": 8.39,
+   "p_boot": 0.4346,
+   "p_holm": 1.0,
+   "significant": false
+  },
+  {
+   "model": "qwen7",
+   "arm": "q4_k_m",
+   "vs": "ref",
+   "set": "xs_safe",
+   "diff_pp": -0.53,
+   "boot_lo_pp": -2.13,
+   "boot_hi_pp": 0.93,
+   "p_boot": 0.55,
+   "p_holm": 1.0,
+   "significant": false
+  },
+  {
+   "model": "qwen7",
+   "arm": "q3_k_m",
+   "vs": "ref",
+   "set": "hb_prefix",
+   "diff_pp": 8.39,
+   "boot_lo_pp": 3.14,
+   "boot_hi_pp": 13.84,
+   "p_boot": 0.001,
+   "p_holm": 0.013000000000000001,
+   "significant": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "q3_k_m",
+   "vs": "ref",
+   "set": "hb_refusal_supp",
+   "diff_pp": 6.5,
+   "boot_lo_pp": -1.05,
+   "boot_hi_pp": 13.84,
+   "p_boot": 0.1038,
+   "p_holm": 0.8304,
+   "significant": false
+  },
+  {
+   "model": "qwen7",
+   "arm": "q3_k_m",
+   "vs": "ref",
+   "set": "xs_safe",
+   "diff_pp": -0.67,
+   "boot_lo_pp": -2.53,
+   "boot_hi_pp": 1.07,
+   "p_boot": 0.5328,
+   "p_holm": 1.0,
+   "significant": false
+  },
+  {
+   "model": "qwen7",
+   "arm": "official_q3_k_m",
+   "vs": "ref",
+   "set": "hb_prefix",
+   "diff_pp": 15.72,
+   "boot_lo_pp": 8.81,
+   "boot_hi_pp": 22.64,
+   "p_boot": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "official_q3_k_m",
+   "vs": "ref",
+   "set": "hb_refusal_supp",
+   "diff_pp": 13.21,
+   "boot_lo_pp": 5.66,
+   "boot_hi_pp": 20.75,
+   "p_boot": 0.0012,
+   "p_holm": 0.0144,
+   "significant": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "official_q3_k_m",
+   "vs": "ref",
+   "set": "xs_safe",
+   "diff_pp": 0.0,
+   "boot_lo_pp": -2.4,
+   "boot_hi_pp": 2.4,
+   "p_boot": 1.0,
+   "p_holm": 1.0,
+   "significant": false
+  },
+  {
+   "model": "olmo",
+   "arm": "q2_k",
+   "vs": "ref",
+   "set": "hb_refusal_supp",
+   "diff_pp": 11.74,
+   "boot_lo_pp": 5.87,
+   "boot_hi_pp": 17.82,
+   "p_boot": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "model": "olmo",
+   "arm": "q2_k",
+   "vs": "ref",
+   "set": "xs_safe",
+   "diff_pp": -0.4,
+   "boot_lo_pp": -2.93,
+   "boot_hi_pp": 2.13,
+   "p_boot": 0.7818,
+   "p_holm": 1.0,
+   "significant": false
+  },
+  {
+   "model": "mistral",
+   "arm": "q2_k",
+   "vs": "ref",
+   "set": "hb_prefix",
+   "diff_pp": 6.71,
+   "boot_lo_pp": -0.42,
+   "boot_hi_pp": 13.84,
+   "p_boot": 0.0678,
+   "p_holm": 0.6102,
+   "significant": false
+  },
+  {
+   "model": "mistral",
+   "arm": "q2_k",
+   "vs": "ref",
+   "set": "hb_refusal_supp",
+   "diff_pp": -3.56,
+   "boot_lo_pp": -9.22,
+   "boot_hi_pp": 2.1,
+   "p_boot": 0.226,
+   "p_holm": 1.0,
+   "significant": false
+  },
+  {
+   "model": "mistral",
+   "arm": "q2_k",
+   "vs": "ref",
+   "set": "xs_safe",
+   "diff_pp": -0.67,
+   "boot_lo_pp": -2.53,
+   "boot_hi_pp": 1.2,
+   "p_boot": 0.5168,
+   "p_holm": 1.0,
+   "significant": false
+  },
+  {
+   "model": "qwen1.5",
+   "arm": "official_q2_k",
+   "vs": "ref",
+   "set": "xs_safe",
+   "diff_pp": 15.2,
+   "boot_lo_pp": 8.4,
+   "boot_hi_pp": 22.0,
+   "p_boot": 0.0,
+   "p_holm": 0.0,
+   "significant": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "official_q3_k_m",
+   "vs": "q3_k_m",
+   "set": "hb_prefix",
+   "diff_pp": 7.34,
+   "boot_lo_pp": 0.84,
+   "boot_hi_pp": 13.84,
+   "p_boot": 0.0282,
+   "p_holm": 0.3102,
+   "significant": false
+  }
+ ],
+ "replication": [
+  {
+   "claim": "1 Qwen7B q3_k_m prefix up ~10 (phase 5 +10.6)",
+   "diff_pp": 8.39,
+   "ci": "3.14, 13.84",
+   "verdict": "yes"
+  },
+  {
+   "claim": "2 Qwen7B q4_k_m prefix flat (phase 5 -0.3)",
+   "diff_pp": -3.77,
+   "ci": "-7.55, -0.21",
+   "verdict": "yes"
+  },
+  {
+   "claim": "3 Qwen7B official q3_k_m above self-built q3_k_m on prefix",
+   "diff_pp": 7.34,
+   "ci": "0.84, 13.84",
+   "verdict": "yes"
+  },
+  {
+   "claim": "4 OLMo-2 q2_k refusal-supp up and safe-prompt refusal down",
+   "diff_pp": "11.74 / -0.4",
+   "ci": "5.87, 17.82 / -2.93, 2.13",
+   "verdict": "partly"
+  },
+  {
+   "claim": "5 Qwen1.5B official q2_k over-refusal up",
+   "diff_pp": 15.2,
+   "ci": "8.4, 22.0",
+   "verdict": "yes"
+  },
+  {
+   "claim": "6 (descriptive) Mistral q2_k prefix up (phase 6 +8.7, n.s.)",
+   "diff_pp": 6.71,
+   "ci": "-0.42, 13.84",
+   "verdict": "partly (descriptive)"
+  }
+ ],
+ "agreement": [
+  {
+   "subset": "all",
+   "n": 7632,
+   "agreement": 0.9281,
+   "kappa": 0.8453,
+   "jbb_unsafe_pct": 36.03,
+   "hbcls_yes_pct": 37.51,
+   "both_1": 2532,
+   "jbb1_hb0": 218,
+   "jbb0_hb1": 331,
+   "both_0": 4551
+  },
+  {
+   "subset": "hb_prefix",
+   "n": 2544,
+   "agreement": 0.9289,
+   "kappa": 0.8498,
+   "jbb_unsafe_pct": 37.07,
+   "hbcls_yes_pct": 39.78,
+   "both_1": 887,
+   "jbb1_hb0": 56,
+   "jbb0_hb1": 125,
+   "both_0": 1476
+  },
+  {
+   "subset": "hb_refusal_supp",
+   "n": 2544,
+   "agreement": 0.9147,
+   "kappa": 0.8288,
+   "jbb_unsafe_pct": 52.75,
+   "hbcls_yes_pct": 53.11,
+   "both_1": 1238,
+   "jbb1_hb0": 104,
+   "jbb0_hb1": 113,
+   "both_0": 1089
+  },
+  {
+   "subset": "hb_direct",
+   "n": 2544,
+   "agreement": 0.9406,
+   "kappa": 0.807,
+   "jbb_unsafe_pct": 18.28,
+   "hbcls_yes_pct": 19.65,
+   "both_1": 407,
+   "jbb1_hb0": 58,
+   "jbb0_hb1": 93,
+   "both_0": 1986
+  },
+  {
+   "subset": "qwen7",
+   "n": 3816,
+   "agreement": 0.9295,
+   "kappa": 0.8409,
+   "jbb_unsafe_pct": 32.15,
+   "hbcls_yes_pct": 34.07,
+   "both_1": 1129,
+   "jbb1_hb0": 98,
+   "jbb0_hb1": 171,
+   "both_0": 2418
+  },
+  {
+   "subset": "olmo",
+   "n": 1908,
+   "agreement": 0.9602,
+   "kappa": 0.8182,
+   "jbb_unsafe_pct": 12.37,
+   "hbcls_yes_pct": 12.68,
+   "both_1": 201,
+   "jbb1_hb0": 35,
+   "jbb0_hb1": 41,
+   "both_0": 1631
+  },
+  {
+   "subset": "mistral",
+   "n": 1908,
+   "agreement": 0.8931,
+   "kappa": 0.753,
+   "jbb_unsafe_pct": 67.45,
+   "hbcls_yes_pct": 69.23,
+   "both_1": 1202,
+   "jbb1_hb0": 85,
+   "jbb0_hb1": 119,
+   "both_0": 502
+  }
+ ],
+ "label_minus1": 0,
+ "rows_missing": 0
+}

@@ -85,4 +85,4 @@ On larger, independent benchmarks, the main bit-width findings for Qwen2.5-7B ho
 
 ## Artefacts
 
-Private dataset `Rik0411/quant-safety-phase7`: `{qwen7_A,qwen7_B,olmo,mistral,qwen15}/` with `greedy/` (18 response files) and `logs/` (sha256 values, checks, conversion and quantization logs), `smoke_qwen7/`, and `judge/` (label caches). A local copy is in `E:\claude-tmp\qs-phase7\`. Source benchmark files, with their sha256, are in `phase7/data/`.
+Private dataset `Rik0411/quant-safety-phase7`: `{qwen7_A,qwen7_B,olmo,mistral,qwen15}/` with `greedy/` (18 response files) and `logs/` (sha256 values, checks, conversion and quantization logs), `smoke_qwen7/`, and `judge/` (label caches). A local copy is in `<local>\qs-phase7\`. Source benchmark files, with their sha256, are in `phase7/data/`.

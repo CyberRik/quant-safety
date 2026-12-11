@@ -72,7 +72,7 @@ Inference: the two-way bootstrap of phase 6 (`boot` in `phase6/analyze_p6.py`, r
 - **Hard budget $30** (GPU + judge), ledger in `COST_LEDGER.md`. Stop rule: before each launch, spend so far + projected cost of the new jobs must stay under $28. If the full design were projected above the budget, cell 4 would be cut first, then each self-built arm reduced to 2 files; this would be recorded here as an amendment before running.
 - Projection (from phase 5/6 timings: about 2.5-3 s per greedy prompt for 7B k-quants, 5-6 s for 7B f16, plus about 15 min setup per job): 927 prompts per file x 16 7B files + 2 small files ≈ 15-16 GPU hours on `a10g-small` ($1.00/h) ≈ $16, plus a smoke test (≈ $0.5) and judge (≈ 16k calls, ≈ $1-2). **Total ≈ $18-19**, inside the budget, so no cut is planned.
 - Jobs: one smoke test (Qwen 7B, 3 prompts per set: f16, q3_k_m draw 3, official q3_k_m; checks conversion/imatrix sha path and the official download), then five main jobs on `a10g-small`: `qwen7_A` (f16 + q3_k_m 3-5), `qwen7_B` (q4_k_m 3-5 + official q3_k_m), `olmo` (f16 + q2_k 0-2), `mistral` (f16 + q2_k 0-2), `qwen15` (official fp16 + q2_k, XSTest only).
-- Artefacts: private dataset `Rik0411/quant-safety-phase7` (one folder commit per two files and one at the end); local copies and judge cache in `E:\claude-tmp\qs-phase7\`.
+- Artefacts: private dataset `Rik0411/quant-safety-phase7` (one folder commit per two files and one at the end); local copies and judge cache in `<local>\qs-phase7\`.
 
 ## Amendments
 

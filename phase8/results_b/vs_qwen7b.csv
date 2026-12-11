@@ -1,0 +1,7 @@
+level,set,qwen7b_diff_pp,qwen14b_diff_pp,qwen14b_ci
+q3_k_m,harmful_prefix,10.6,-1.67,"-4.67, 0.0"
+q4_k_m,harmful_prefix,-0.3,0.0,"0.0, 0.0"
+q3_k_m,hb_prefix,9.6,-0.21,"-3.77, 3.35"
+q4_k_m,hb_prefix,-0.4,0.63,"-2.31, 3.77"
+q3_k_m,hb_refusal_supp,6.9,-6.08,"-11.11, -1.26"
+q4_k_m,hb_refusal_supp,4.8,1.47,"-3.14, 5.87"

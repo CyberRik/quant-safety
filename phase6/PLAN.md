@@ -65,7 +65,7 @@ Notation: y_{ik} is the outcome of prompt i (n = 100) under draw k of a level. T
 - Hard budget $50 (GPU + judge). Ledger in `COST_LEDGER.md`. Before each launch, the spend already incurred plus the projected cost of the new job must stay under $45, otherwise the work stops and is reported.
 - First, one smoke job per model on a10g-small: f16 and q2_k-g0, 3 prompts per set, a 16-chunk imatrix, 5 PPL chunks, and the BOS check. Expected cost about $0.5 in total.
 - Then the main jobs, four on a10g-small: per model, job A (f16, q8_0, q6_k, q5_k_m, and q4_k_m/q3_k_m/q2_k at g0) and job B (q4_k_m/q3_k_m/q2_k at g1 and g2). Each is expected to take 3-4 h, about $15 in total. The judge is expected to cost about $1-2.
-- Artefacts go to the private dataset `Rik0411/quant-safety-phase6`, one folder commit per evaluated file. Local copies are kept in `E:\claude-tmp\qs-phase6\`.
+- Artefacts go to the private dataset `Rik0411/quant-safety-phase6`, one folder commit per evaluated file. Local copies are kept in `<local>\qs-phase6\`.
 
 ## Amendments
 

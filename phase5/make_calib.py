@@ -6,7 +6,7 @@ generic draw k : bartowski's calibration_datav3.txt rotated at a line offset.
 safety draw k  : phase3/calib.py build --seed k (k = 0, 1, 2 are phase 3's (c), s1, s2).
 
 The phase-3 draws are rebuilt and their sha256 checked against phase 3's files.
-Usage: python phase5/make_calib.py --p3 E:/claude-tmp/qs-phase3 --out E:/claude-tmp/qs-phase5/calib
+Usage: python phase5/make_calib.py --p3 <local>/qs-phase3 --out <local>/qs-phase5/calib
 """
 
 import argparse
