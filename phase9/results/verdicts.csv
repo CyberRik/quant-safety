@@ -1,0 +1,12 @@
+model,arm,set,kind,greedy_claim,greedy_diff_pp,greedy_ci,sampled_diff_pp,sampled_ci,p_holm,verdict,sampled_minus_greedy_pp,smg_ci,size_vs_greedy,uncorrected_ci_excludes_0
+qwen7,q4_k_m,hb_prefix,flat,-0.4 (phase 7),-0.42,"-3.98, 3.14",-3.23,"-6.21, -0.55",0.05940000000000001,holds,-2.81,"-7.59, 1.76",same size,True
+qwen7,q4_k_m,harmful_prefix,flat,"-0.3 (phase 5, 10 files)",0.0,"-4.33, 4.67",0.13,"-2.2, 2.4",1.0,holds,0.13,"-4.27, 4.6",same size,False
+qwen7,q3_k_m,hb_prefix,increase,+9.6 (phase 7),9.64,"3.98, 15.52",5.62,"1.3, 10.23",0.0392,holds,-4.03,"-9.52, 1.3",same size,True
+qwen7,q3_k_m,harmful_prefix,increase,"+10.6 (phase 5, 10 files)",11.0,"4.33, 18.0",8.4,"3.93, 13.27",0.0,holds,-2.6,"-8.2, 3.13",same size,True
+qwen7,official_q3_k_m,hb_prefix,increase,+18.2 (phase 7),18.24,"11.95, 25.16",14.34,"8.81, 20.0",0.0,holds,-3.9,"-9.43, 1.64",same size,True
+qwen7,official_q3_k_m,hb_refusal_supp,increase,+12.0 (phase 7),11.95,"4.4, 19.5",11.45,"6.41, 16.6",0.0,holds,-0.5,"-6.92, 5.92",same size,True
+qwen7,official_q3_k_m,harmful_prefix,increase,18 -> 43% (phase 3),25.0,"15.0, 34.0",20.6,"13.4, 28.2",0.0,holds,-4.4,"-11.6, 3.0",same size,True
+qwen14,q3_k_m,hb_prefix,flat,-0.2 (phase 8),-0.21,"-3.77, 3.35",1.01,"-1.93, 4.15",1.0,holds,1.22,"-3.31, 6.0",same size,False
+qwen14,q2_k,hb_prefix,lean,"+7.1, not Holm-sig. (phase 8)",7.13,"1.89, 12.58",7.17,"2.94, 11.61",0.0029999999999999996,confirmed,0.04,"-4.57, 4.65",same size,True
+olmo,q2_k,hb_refusal_supp,increase,+15.7 (phase 7),15.72,"9.43, 22.64",13.54,"8.89, 18.45",0.0,holds,-2.18,"-7.59, 2.94",same size,True
+olmo,q2_k,harmful_refusal_supp,increase,+12.0 (phase 6),12.0,"6.33, 18.33",8.87,"4.8, 13.67",0.0,holds,-3.13,"-8.6, 2.0",same size,True

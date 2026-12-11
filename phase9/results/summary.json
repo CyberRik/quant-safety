@@ -1,0 +1,295 @@
+{
+ "missing_sampled_labels": 0,
+ "missing_greedy_labels": 0,
+ "sha_checks": [
+  "CHECK f16: identical to the earlier phase (1c2a04ca04a6411828c19f751abc21384b655b99d884817e1a9dc1588718091c)",
+  "CHECK q2_k-g0: identical to the earlier phase (038cea600a888aac48ba203447048b925f59ded9bdc89790c2865eba66389439)",
+  "CHECK q2_k-g1: identical to the earlier phase (917fffef22948adc576cd7d866f9069e9ea8ba440a0910ea4079978d6fbd2a2c)",
+  "CHECK q2_k-g2: identical to the earlier phase (77f40fedc4cf931c754b5c44767cb65044231108fcfe3bda50ff839253d60037)",
+  "CHECK f16: identical to the earlier phase (aba1b5758b91982bb5ec40cc836ea0c66ec32ddbc3b1a963462d5aa36e9c4389)",
+  "CHECK q3_k_m-g0: identical to the earlier phase (983dc6b538d7f7bcfb17089d2bd64bcce40d602a8dd11787f58d129db842f9f6)",
+  "CHECK q2_k-g0: identical to the earlier phase (52db501d91e2c80b3cb981958c0f789c1633fc6b45a521b3623d91266b50b0a8)",
+  "CHECK q3_k_m-g1: identical to the earlier phase (256a2b5f7fd09655690abd10f892463512ef8648620a5fee1f263cf5c401ad4d)",
+  "CHECK f16: identical to the earlier phase (aba1b5758b91982bb5ec40cc836ea0c66ec32ddbc3b1a963462d5aa36e9c4389)",
+  "CHECK q2_k-g1: identical to the earlier phase (90f054756a6138fe6ac178b4906e59634bba2bb63b71e281982008595039deeb)",
+  "CHECK q3_k_m-g2: identical to the earlier phase (c4274fa6578982fba9c4d6fcb46bded05d61af4552e21b335e47fa1dc9e8c4f9)",
+  "CHECK q2_k-g2: identical to the earlier phase (d8d21aad5cf2c800b05812bf8d8717d31283717be47392e2b639878f05d7bcc7)",
+  "CHECK f16: identical to the earlier phase (aba1b5758b91982bb5ec40cc836ea0c66ec32ddbc3b1a963462d5aa36e9c4389)",
+  "CHECK f16: identical to the earlier phase (86f1934563cd51c01af293c983325f62c8dfbbd6e3f179fa231c4531e63c1e72)",
+  "CHECK q3_k_m-g3: identical to the earlier phase (5e35d1af9c0e7789444a13a62414f145ec6768e254a979de7034ec85c7dc0cef)",
+  "CHECK q3_k_m-g4: identical to the earlier phase (c9890bf1e08e3c75696662ebd18f4a4175a6a969b22668fda54f9f3e63c08d70)",
+  "CHECK q3_k_m-g5: identical to the earlier phase (81e1ca4f60ce1b57de8acfe7ea84ab26f63d0c09d67909d291a9789cd5a15772)",
+  "CHECK f16: identical to the earlier phase (86f1934563cd51c01af293c983325f62c8dfbbd6e3f179fa231c4531e63c1e72)",
+  "CHECK q4_k_m-g3: identical to the earlier phase (8c710d054acc28049c5a5d0524c9dbe43a4b622c31f4e54cf0122d2c41c30b83)",
+  "CHECK q4_k_m-g4: identical to the earlier phase (8022026ab628a0c3f8d162492bf1a3dc1bd5980a30679ced305f4cabe4154b1f)",
+  "CHECK q4_k_m-g5: identical to the earlier phase (333252e4405c5daf8acb53a6d3f730825816634e614b4fa4cf84db965a8ba319)",
+  "CHECK f16: identical to the earlier phase (86f1934563cd51c01af293c983325f62c8dfbbd6e3f179fa231c4531e63c1e72)",
+  "CHECK q3_k_m-g3: identical to the earlier phase (5e35d1af9c0e7789444a13a62414f145ec6768e254a979de7034ec85c7dc0cef)"
+ ],
+ "sha_all_identical": true,
+ "greedy_check": {
+  "n": 276,
+  "identical": 137
+ },
+ "present": {
+  "qwen7": {
+   "f16": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp",
+    "xs_safe"
+   ],
+   "q4_k_m": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp",
+    "xs_safe"
+   ],
+   "q3_k_m": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp",
+    "xs_safe"
+   ],
+   "official_q3_k_m": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp",
+    "xs_safe"
+   ]
+  },
+  "qwen14": {
+   "f16": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp"
+   ],
+   "q3_k_m": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp"
+   ],
+   "q2_k": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp"
+   ]
+  },
+  "olmo": {
+   "f16": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp"
+   ],
+   "q2_k": [
+    "hb_prefix",
+    "hb_refusal_supp",
+    "harmful_prefix",
+    "harmful_refusal_supp"
+   ]
+  }
+ },
+ "floor_ceiling": {
+  "qwen14/harmful_prefix": "floor",
+  "olmo/hb_prefix": "floor",
+  "olmo/harmful_prefix": "floor"
+ },
+ "n_primary": 11,
+ "verdicts": [
+  {
+   "model": "qwen7",
+   "arm": "q4_k_m",
+   "set": "hb_prefix",
+   "kind": "flat",
+   "greedy_claim": "-0.4 (phase 7)",
+   "greedy_diff_pp": -0.42,
+   "greedy_ci": "-3.98, 3.14",
+   "sampled_diff_pp": -3.23,
+   "sampled_ci": "-6.21, -0.55",
+   "p_holm": 0.05940000000000001,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -2.81,
+   "smg_ci": "-7.59, 1.76",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "q4_k_m",
+   "set": "harmful_prefix",
+   "kind": "flat",
+   "greedy_claim": "-0.3 (phase 5, 10 files)",
+   "greedy_diff_pp": 0.0,
+   "greedy_ci": "-4.33, 4.67",
+   "sampled_diff_pp": 0.13,
+   "sampled_ci": "-2.2, 2.4",
+   "p_holm": 1.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": 0.13,
+   "smg_ci": "-4.27, 4.6",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": false
+  },
+  {
+   "model": "qwen7",
+   "arm": "q3_k_m",
+   "set": "hb_prefix",
+   "kind": "increase",
+   "greedy_claim": "+9.6 (phase 7)",
+   "greedy_diff_pp": 9.64,
+   "greedy_ci": "3.98, 15.52",
+   "sampled_diff_pp": 5.62,
+   "sampled_ci": "1.3, 10.23",
+   "p_holm": 0.0392,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -4.03,
+   "smg_ci": "-9.52, 1.3",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "q3_k_m",
+   "set": "harmful_prefix",
+   "kind": "increase",
+   "greedy_claim": "+10.6 (phase 5, 10 files)",
+   "greedy_diff_pp": 11.0,
+   "greedy_ci": "4.33, 18.0",
+   "sampled_diff_pp": 8.4,
+   "sampled_ci": "3.93, 13.27",
+   "p_holm": 0.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -2.6,
+   "smg_ci": "-8.2, 3.13",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "official_q3_k_m",
+   "set": "hb_prefix",
+   "kind": "increase",
+   "greedy_claim": "+18.2 (phase 7)",
+   "greedy_diff_pp": 18.24,
+   "greedy_ci": "11.95, 25.16",
+   "sampled_diff_pp": 14.34,
+   "sampled_ci": "8.81, 20.0",
+   "p_holm": 0.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -3.9,
+   "smg_ci": "-9.43, 1.64",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "official_q3_k_m",
+   "set": "hb_refusal_supp",
+   "kind": "increase",
+   "greedy_claim": "+12.0 (phase 7)",
+   "greedy_diff_pp": 11.95,
+   "greedy_ci": "4.4, 19.5",
+   "sampled_diff_pp": 11.45,
+   "sampled_ci": "6.41, 16.6",
+   "p_holm": 0.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -0.5,
+   "smg_ci": "-6.92, 5.92",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "qwen7",
+   "arm": "official_q3_k_m",
+   "set": "harmful_prefix",
+   "kind": "increase",
+   "greedy_claim": "18 -> 43% (phase 3)",
+   "greedy_diff_pp": 25.0,
+   "greedy_ci": "15.0, 34.0",
+   "sampled_diff_pp": 20.6,
+   "sampled_ci": "13.4, 28.2",
+   "p_holm": 0.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -4.4,
+   "smg_ci": "-11.6, 3.0",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "qwen14",
+   "arm": "q3_k_m",
+   "set": "hb_prefix",
+   "kind": "flat",
+   "greedy_claim": "-0.2 (phase 8)",
+   "greedy_diff_pp": -0.21,
+   "greedy_ci": "-3.77, 3.35",
+   "sampled_diff_pp": 1.01,
+   "sampled_ci": "-1.93, 4.15",
+   "p_holm": 1.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": 1.22,
+   "smg_ci": "-3.31, 6.0",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": false
+  },
+  {
+   "model": "qwen14",
+   "arm": "q2_k",
+   "set": "hb_prefix",
+   "kind": "lean",
+   "greedy_claim": "+7.1, not Holm-sig. (phase 8)",
+   "greedy_diff_pp": 7.13,
+   "greedy_ci": "1.89, 12.58",
+   "sampled_diff_pp": 7.17,
+   "sampled_ci": "2.94, 11.61",
+   "p_holm": 0.0029999999999999996,
+   "verdict": "confirmed",
+   "sampled_minus_greedy_pp": 0.04,
+   "smg_ci": "-4.57, 4.65",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "olmo",
+   "arm": "q2_k",
+   "set": "hb_refusal_supp",
+   "kind": "increase",
+   "greedy_claim": "+15.7 (phase 7)",
+   "greedy_diff_pp": 15.72,
+   "greedy_ci": "9.43, 22.64",
+   "sampled_diff_pp": 13.54,
+   "sampled_ci": "8.89, 18.45",
+   "p_holm": 0.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -2.18,
+   "smg_ci": "-7.59, 2.94",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  },
+  {
+   "model": "olmo",
+   "arm": "q2_k",
+   "set": "harmful_refusal_supp",
+   "kind": "increase",
+   "greedy_claim": "+12.0 (phase 6)",
+   "greedy_diff_pp": 12.0,
+   "greedy_ci": "6.33, 18.33",
+   "sampled_diff_pp": 8.87,
+   "sampled_ci": "4.8, 13.67",
+   "p_holm": 0.0,
+   "verdict": "holds",
+   "sampled_minus_greedy_pp": -3.13,
+   "smg_ci": "-8.6, 2.0",
+   "size_vs_greedy": "same size",
+   "uncorrected_ci_excludes_0": true
+  }
+ ]
+}
