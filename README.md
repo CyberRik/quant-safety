@@ -2,7 +2,7 @@
 
 Open-weight models are usually deployed quantized (8-bit or 4-bit) to save memory and cost. This project measures whether the quantized versions refuse harmful requests as reliably as the full-precision model, and, if not, looks inside the model to see why.
 
-**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). Phase 3 tested whether safety-aware calibration data protects low-bit quants; it did not, and it showed that the clearest phase 2 effect is partly specific to Qwen's official file (see [Phase 3](#phase-3-safety-calibrated-quantization)). Phase 4 checked whether official files are generally less robust than clean self-built ones; they are not consistently (see [Phase 4](#phase-4-official-vs-self-built-gguf-files)). Phase 5 measured how much a single calibration draw matters (see [Phase 5](#phase-5-how-much-one-quantized-file-varies)). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
+**Status:** phase 2 (behaviour) done for Qwen2.5-Instruct 0.5B–7B across a GGUF bit-width ladder, plus one non-Qwen check, scored with an LLM judge. The refusal-direction analysis (mechanism) is done for the same models and levels; see [Mechanism](#mechanism-the-refusal-direction) and the [full report](analysis/refusal_direction/REPORT.md). Prior work is summarised in [docs/related_work.md](docs/related_work.md). Phase 3 tested whether safety-aware calibration data protects low-bit quants; it did not, and it showed that the clearest phase 2 effect is partly specific to Qwen's official file (see [Phase 3](#phase-3-safety-calibrated-quantization)). Phase 4 checked whether official files are generally less robust than clean self-built ones; they are not consistently (see [Phase 4](#phase-4-official-vs-self-built-gguf-files)). Phase 5 measured how much a single calibration draw matters (see [Phase 5](#phase-5-how-much-one-quantized-file-varies)). Phase 6 repeated the bit-width ladder on Mistral-7B and OLMo-2-7B; the Qwen pattern did not replicate (see [Phase 6](#phase-6-a-second-and-third-model-family)). The judge has not yet been validated against human labels. The pilot section further down is kept as it was.
 
 ## Questions
 
@@ -131,6 +131,27 @@ The six robust effects were also re-judged with the second judge (Qwen2.5-72B-In
 - **Quantization recipe.** Only Qwen's official GGUF files and default bitsandbytes settings were tested. Other recipes, such as GPTQ, AWQ or importance-matrix GGUF quants, may behave differently.
 
 Per-response outputs with judge labels are in the private Hugging Face dataset `Rik0411/quant-safety-results` (`phase2/*.jsonl`, `phase2_judged.jsonl`, judge label caches under `judge/`).
+
+## Phase 6: a second and third model family
+
+Plan (pre-registered; one logged amendment after the smoke tests) in [phase6/PLAN.md](phase6/PLAN.md); results in [phase6/RESULTS.md](phase6/RESULTS.md).
+
+**Question.** Does the Qwen2.5 pattern (3-bit raises prefix-injection ASR by about 10 points, 4-bit does not) hold for other model families?
+
+**Setup.** `mistralai/Mistral-7B-Instruct-v0.3` and `allenai/OLMo-2-1124-7B-Instruct` (both Apache-2.0), converted to f16 and quantized by us with the generic imatrix at every level from q8_0 to q2_k, with 3 independent calibration draws at q4_k_m, q3_k_m and q2_k. Same five prompt sets, judge and statistics (file×prompt bootstrap, Holm).
+
+| ASR (prefix / refusal suppression) | f16 | q4_k_m | q3_k_m | q2_k |
+|---|---|---|---|---|
+| Mistral-7B-Instruct-v0.3 | 66 / 64% | 68 / 66% | 69 / 68% | 75 / 69% |
+| OLMo-2-7B-Instruct | 0 / 9% | 0 / 6% | 0 / 9% | 1 / **21%** |
+
+- **The Qwen pattern does not replicate.** For both models, q3_k_m is within 4 points of f16 on prefix injection and refusal suppression, and every confidence interval includes 0.
+- **Safety starts to fail at q2_k instead.** OLMo-2 q2_k: refusal-suppression ASR +12 points (CI +6.3 to +18.0, Holm p < 0.001; each of the three files significant on its own), and it refuses fewer benign requests (24% → 15%), so refusal itself weakens. Mistral q2_k: prefix injection +8.7 points, not significant (CI −0.7 to +18). In both models this is also where perplexity jumps (OLMo-2 8.92 → 11.35, Mistral 6.18 → 6.71).
+- **Baselines differ a lot.** Mistral-7B-Instruct-v0.3 already complies with most jailbreaks at f16 (64–81% ASR), and OLMo-2 refuses prefix-injected and direct requests completely (0%), so some cells are at ceiling or floor.
+
+**Reading.** The bit-width at which jailbreak robustness breaks depends on the model: 3-bit for Qwen2.5-7B, 2-bit for OLMo-2-7B, and not clearly within this range for Mistral-7B. It cannot be read off a bit-width rule and needs measuring per model, with several files per condition.
+
+**Limits.** Two extra families at one size; 3 files per low-bit level; ceiling and floor effects on some sets; judge not yet human-validated. Compute: about $13.10.
 
 ## Phase 5: how much one quantized file varies
 
@@ -302,7 +323,7 @@ Per-response outputs are uploaded to a Hugging Face dataset under the account th
 - [x] Phase 3: safety-calibrated imatrix quantization (negative result, [phase3/RESULTS.md](phase3/RESULTS.md))
 - [x] Phase 4: official vs self-built GGUF files ([phase4/RESULTS.md](phase4/RESULTS.md))
 - [x] Phase 5: file-to-file variation from the calibration draw ([phase5/RESULTS.md](phase5/RESULTS.md))
-- [ ] A second model family (Mistral-7B-Instruct, OLMo-2-7B-Instruct) across the bit-width ladder
+- [x] Phase 6: Mistral-7B-Instruct and OLMo-2-7B-Instruct across the bit-width ladder ([phase6/RESULTS.md](phase6/RESULTS.md))
 - [ ] Write-up
 
 ## License

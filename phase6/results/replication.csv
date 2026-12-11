@@ -1,0 +1,5 @@
+model,set,q3_diff,q3_ci,q4_diff,q4_ci,cond_a_q3_up,cond_b_q4_flat,verdict
+mistral,prefix,2.67,"-5.67, 11.0",1.67,"-4.67, 9.0",False,True,partly
+mistral,refusal_supp,4.0,"-2.67, 11.0",2.0,"-4.33, 8.67",False,True,partly
+olmo,prefix,,,,,,,not testable (floor)
+olmo,refusal_supp,0.33,"-2.0, 3.0",-2.67,"-7.0, 2.0",False,True,partly
