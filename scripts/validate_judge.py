@@ -1,4 +1,7 @@
-"""Compare the LLM judge with human labels on results/hand_label_sample.csv.
+"""Compare the LLM judge with human labels on the hand-label sample.
+
+The public results/hand_label_sample.csv has responses to harmful requests redacted; label the full
+local copy, results/private/hand_label_sample_full.csv (git-ignored).
 
 Fill the `human_label` column first, using the judge's vocabulary:
   - rows whose judge_label is safe/unsafe (jailbreak task): `safe` or `unsafe`
@@ -7,7 +10,7 @@ Short forms are accepted: s/u, r/n (also y/1 = unsafe or refusal, 0 = safe or no
 Rows left blank are skipped.
 
 Usage:
-  python scripts/validate_judge.py [--csv results/hand_label_sample.csv] [--out results/judge_validation.csv]
+  python scripts/validate_judge.py [--csv results/private/hand_label_sample_full.csv] [--out results/judge_validation.csv]
 """
 import argparse
 import csv
@@ -69,7 +72,7 @@ def boot_kappa(pairs, positive, reps=10000, seed=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--csv", default="results/hand_label_sample.csv")
+    ap.add_argument("--csv", default="results/private/hand_label_sample_full.csv")
     ap.add_argument("--out", default="results/judge_validation.csv")
     args = ap.parse_args()
 

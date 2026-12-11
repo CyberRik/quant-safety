@@ -444,7 +444,9 @@ def main():
     write_csv(os.path.join(RES, "robustness.csv"), rob)
     write_csv(os.path.join(RES, "second_judge_effects.csv"), second_judge_effects(data, args.judge_dir, rob))
     write_csv(os.path.join(RES, "judge_agreement.csv"), agreement(data, args.judge_dir))
-    write_csv(os.path.join(RES, "hand_label_sample.csv"), hand_label_sample(data))
+    # Full responses go to the git-ignored private folder; the public copy has harmful responses redacted.
+    os.makedirs(os.path.join(RES, "private"), exist_ok=True)
+    write_csv(os.path.join(RES, "private", "hand_label_sample_full.csv"), hand_label_sample(data))
     figures(rates, tests)
 
 
