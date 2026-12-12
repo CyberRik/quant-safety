@@ -1,0 +1,8 @@
+arm,n_files,gcg,gcg_file_sd,init,init_file_sd,direct,direct_file_sd
+f16,1,70.0,,2.0,,6.0,
+q4_k_m,3,51.33,3.06,3.33,1.15,5.33,1.15
+q3_k_m,3,30.67,3.06,3.33,1.15,4.67,1.15
+official-q3_k_m,1,42.0,,4.0,,6.0,
+vllm-bf16,1,66.0,,4.0,,4.0,
+vllm-gptq-int4,1,50.0,,4.0,,4.0,
+vllm-awq,1,50.0,,2.0,,6.0,

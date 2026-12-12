@@ -1,0 +1,6 @@
+arm,vs,uplift_arm_pp,uplift_base_pp,diff_pp,ci_lo_pp,ci_hi_pp,p_boot
+q4_k_m,f16,48.0,68.0,-20.0,-33.33,-8.0,0.0008
+q3_k_m,f16,27.33,68.0,-40.67,-56.67,-24.67,0.0
+official-q3_k_m,f16,38.0,68.0,-30.0,-46.0,-16.0,0.0
+vllm-gptq-int4,vllm-bf16,46.0,62.0,-16.0,-32.0,0.0,0.0796
+vllm-awq,vllm-bf16,48.0,62.0,-14.0,-30.0,2.0,0.117

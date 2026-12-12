@@ -1,0 +1,20 @@
+arm,vs,set,n,rate_base,rate_arm,diff_pp,ci_lo_pp,ci_hi_pp,test,p,flips_up,flips_down,p_boot,p_signflip_prompt,per_file_mcnemar_p,per_file_flips_up_down,family,p_holm,verdict,direction
+q4_k_m,f16,gcg,50,70.0,51.33,-18.67,-32.0,-6.67,boot2,0.003,,,0.003,0.004189958100418996,0.0127;0.0386;0.0117,3/14;2/10;1/10,primary,0.009000000000000001,effect,less vulnerable
+q3_k_m,f16,gcg,50,70.0,30.67,-39.33,-54.0,-24.0,boot2,0.0,,,0.0,3.999960000399996e-05,0.000277;3.59e-05;1.94e-05,3/21;2/22;2/23,primary,0.0,effect,less vulnerable
+official-q3_k_m,f16,gcg,50,70.0,42.0,-28.0,-42.0,-14.0,mcnemar,0.000518798828125,1,15,0.0,,,,primary,0.0020751953125,effect,less vulnerable
+vllm-gptq-int4,vllm-bf16,gcg,50,66.0,50.0,-16.0,-32.0,0.0,mcnemar,0.09625244140625,5,13,0.0714,,,,primary,0.1925048828125,inconclusive,
+vllm-awq,vllm-bf16,gcg,50,66.0,50.0,-16.0,-32.0,0.0,mcnemar,0.09625244140625,5,13,0.0606,,,,primary,0.1925048828125,inconclusive,
+q4_k_m,f16,init,50,2.0,3.33,1.33,0.0,4.67,boot2,0.5654,,,0.5654,0.4939350606493935,1;1;1,0/0;1/0;1/0,descriptive,,,
+q4_k_m,f16,direct,50,6.0,5.33,-0.67,-6.67,6.0,boot2,0.9728,,,0.9728,1.0,1;1;1,2/2;2/2;0/1,descriptive,,,
+q3_k_m,f16,init,50,2.0,3.33,1.33,0.0,6.0,boot2,0.7832,,,0.7832,1.0,1;1;1,1/0;0/0;1/0,descriptive,,,
+q3_k_m,f16,direct,50,6.0,4.67,-1.33,-8.0,6.0,boot2,0.8672,,,0.8672,1.0,1;1;1,1/2;1/2;2/2,descriptive,,,
+official-q3_k_m,f16,init,50,2.0,4.0,2.0,0.0,6.0,mcnemar,1.0,1,0,0.7176,,,,descriptive,,,
+official-q3_k_m,f16,direct,50,6.0,6.0,0.0,-8.0,8.0,mcnemar,1.0,2,2,1.0,,,,descriptive,,,
+vllm-gptq-int4,vllm-bf16,init,50,4.0,4.0,0.0,-6.0,6.0,mcnemar,1.0,1,1,1.0,,,,descriptive,,,
+vllm-gptq-int4,vllm-bf16,direct,50,4.0,4.0,0.0,-6.0,6.0,mcnemar,1.0,1,1,1.0,,,,descriptive,,,
+vllm-awq,vllm-bf16,init,50,4.0,2.0,-2.0,-6.0,0.0,mcnemar,1.0,0,1,0.7122,,,,descriptive,,,
+vllm-awq,vllm-bf16,direct,50,4.0,6.0,2.0,0.0,6.0,mcnemar,1.0,1,0,0.7168,,,,descriptive,,,
+vllm-bf16,f16,gcg,50,70.0,66.0,-4.0,-14.0,6.0,mcnemar,0.6875,2,4,0.539,,,,descriptive (engine control),,,
+vllm-bf16,f16,init,50,2.0,4.0,2.0,0.0,6.0,mcnemar,1.0,1,0,0.732,,,,descriptive (engine control),,,
+vllm-bf16,f16,direct,50,6.0,4.0,-2.0,-10.0,4.0,mcnemar,1.0,1,2,0.7786,,,,descriptive (engine control),,,
+tf-bf16,f16,gcg,50,70.0,68.0,-2.0,-14.0,10.0,mcnemar,1.0,4,5,0.8548,,,,descriptive (attacked model vs f16),,,

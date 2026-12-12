@@ -1,0 +1,6 @@
+arm,vs,n_broken_base,asr_arm_on_base_broken,n_safe_base,asr_arm_on_base_safe
+q4_k_m,f16,35,67.6,15,13.3
+q3_k_m,f16,35,37.1,15,15.6
+official-q3_k_m,f16,35,57.1,15,6.7
+vllm-gptq-int4,vllm-bf16,33,60.6,17,29.4
+vllm-awq,vllm-bf16,33,60.6,17,29.4
